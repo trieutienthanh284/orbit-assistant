@@ -1,0 +1,47 @@
+# ==== BÍ MẬT — TUYỆT ĐỐI KHÔNG COMMIT ====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+client_secret*.json
+service-account*.json
+service_account*.json
+token*.json
+secrets/
+.secrets/
+
+# Cấu hình cá nhân (có thể chứa địa chỉ, ID). Chỉ commit bản *.example.yaml
+config/*.yaml
+!config/*.example.yaml
+
+# Dữ liệu chạy & log
+data/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE / OS / Claude Code local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
