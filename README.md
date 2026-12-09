@@ -7,9 +7,9 @@ hưởng tính năng cũ.
 | Kênh | Module | Trạng thái |
 |---|---|---|
 | (mọi kênh) | `system` — `/ping`, `/modules`, `/ask` | ✅ |
-| `#cinema-booking` | `cinema` — suất chiếu theo phim, giờ, khu vực | ⏳ S03–S04 |
-| `#room-booking` | `room` — phòng theo khu vực, ngày, ngân sách | ⏳ S05 |
-| `#schedule` | `schedule` — xem lịch, tự điền lịch, xếp lịch | ⏳ S06–S08 |
+| `#cinema-booking` | `cinema` — suất chiếu theo phim, giờ, khu vực | ⏳ T06–T08 |
+| `#room-booking` | `room` — phòng theo khu vực, ngày, ngân sách | ⏳ T09–T11 |
+| `#schedule` | `schedule` — xem lịch, tự điền lịch, xếp lịch | ⏳ T12–T15 |
 
 ## Bắt đầu nhanh
 
@@ -23,9 +23,10 @@ Chi tiết từng bước: [docs/SETUP.md](docs/SETUP.md).
 
 ## Tài liệu
 
-- [docs/ROADMAP.md](docs/ROADMAP.md) — yêu cầu, lộ trình theo phiên, lịch sử phiên
+- [docs/TASKS.md](docs/TASKS.md) — bảng task, tiến độ, thứ tự thực hiện
+- [docs/ROADMAP.md](docs/ROADMAP.md) — yêu cầu, giai đoạn, giả định, rủi ro
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — kiến trúc module, quy tắc phụ thuộc, thêm module mới
-- [docs/WORKFLOW.md](docs/WORKFLOW.md) — quy trình làm việc theo phiên, mẫu prompt & báo cáo
+- [docs/WORKFLOW.md](docs/WORKFLOW.md) — chat tổng ↔ khung chat Code (mỗi khung một task), mẫu prompt & báo cáo
 - [CLAUDE.md](CLAUDE.md) — quy tắc cho Claude Code
 
 ## Bảo mật
