@@ -1,4 +1,4 @@
-# Thiết lập để chạy bot (làm một lần, trước Phiên 02)
+# Thiết lập để chạy bot thật trên máy anh (làm một lần, khi muốn thử)
 
 ## 1. Lấy mã về máy & cài đặt
 
@@ -37,8 +37,8 @@ Trong Discord thử: `/ping`, `/modules`, `/ask câu hỏi bất kỳ`. Nếu ch
 
 `cp config/settings.example.yaml config/settings.yaml` rồi sửa múi giờ, model Gemini, bật/tắt module, tên kênh. File này không lên GitHub.
 
-## Sẽ bổ sung ở các phiên sau
+## Sẽ bổ sung ở các task sau
 
-- S05: `SERPAPI_API_KEY` (nếu chọn SerpApi cho tra cứu phòng)
-- S06: Google Cloud OAuth cho Google Calendar
-- S11: Google Sheets
+- T10: khóa API nguồn phòng (theo ADR-002)
+- T12: Google Cloud OAuth cho Google Calendar
+- T18: Google Sheets

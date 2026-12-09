@@ -4,7 +4,7 @@ Mọi câu trả lời có dữ liệu (kể cả trả lời từ kiến thức
 ít nhất một ``Provenance``. ``format_provenance`` từ chối danh sách rỗng để lỗi
 "quên ghi nguồn" lộ ra ngay khi phát triển.
 
-(Cổng *duyệt nguồn trước khi truy cập* sẽ được xây ở Phiên 02, dựa trên ``SourceRef``.)
+(Cổng *duyệt nguồn trước khi truy cập* sẽ được xây ở task T02–T03, dựa trên ``SourceRef``.)
 """
 
 from __future__ import annotations

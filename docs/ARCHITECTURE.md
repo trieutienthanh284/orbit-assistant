@@ -65,13 +65,13 @@ tests/modules/<key>/ # test của module
 4. Nếu cần khóa API mới: thêm tên biến (để trống) vào `.env.example` và trường vào `Secrets`.
 5. Viết test (adapter ngoài phải test offline bằng fake/fixture).
 6. `pytest`, `ruff check .`, `python scripts/check_secrets.py` đều xanh.
-7. Không sửa module khác. Nếu buộc phải đổi `core`/`services` dùng chung → ghi rõ trong báo cáo phiên.
+7. Không sửa module khác. Nếu buộc phải đổi `core`/`services` dùng chung → ghi rõ trong báo cáo task.
 
 ## Nguồn dữ liệu bên ngoài
 
 - Mỗi câu trả lời có dữ liệu phải kèm `format_provenance([...])` — hàm này từ chối danh sách rỗng.
 - Câu trả lời từ kiến thức sẵn có của Gemini vẫn ghi nguồn: "Kiến thức sẵn có của mô hình … (không truy cập web)".
-- Từ S02: mọi request ra ngoài phải qua `SourceGate`; nguồn chưa được duyệt → hỏi anh trước.
+- Từ T02–T04: mọi request ra ngoài phải qua `HttpFetcher` + `SourceGate`; nguồn chưa được duyệt → hỏi anh trước.
 
 ## Bí mật & cấu hình
 

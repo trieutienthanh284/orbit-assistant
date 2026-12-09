@@ -14,7 +14,7 @@ T = TypeVar("T")
 
 class ServiceNames:
     LLM = "llm"
-    # Các phiên sau sẽ thêm: CALENDAR = "calendar", SHEETS = "sheets", SOURCES = "sources", ...
+    # Các task sau sẽ thêm: STORAGE, SOURCE_REGISTRY, SOURCE_GATE (T02), HTTP (T04), ...
 
 
 class ServiceNotFoundError(LookupError):

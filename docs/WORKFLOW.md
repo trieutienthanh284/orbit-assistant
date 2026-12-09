@@ -1,96 +1,68 @@
-# Quy trình làm việc theo phiên
+# Quy trình làm việc: Chat tổng ↔ các khung chat Code (mỗi khung một task)
 
-## Ba "nơi làm việc"
+## Mô hình "trụ sở – phòng ban"
 
-| Nơi | Là gì | Dùng để |
+| Vai | Là gì | Làm gì |
 |---|---|---|
-| **Chat tổng (Hub)** | Một chat cố định trong Claude Project của dự án | Lên ý tưởng, chốt kiến trúc, sửa lộ trình, nhận báo cáo phiên, sinh prompt phiên kế tiếp |
-| **Phiên code** | Một phiên Claude Code mới trong VS Code, mở tại thư mục repo | Viết/sửa code, chạy test, chạy bot thật với `.env`, debug lỗi thực tế, commit & push |
-| **Chat nghiên cứu** (khi cần) | Một chat mới trong cùng Project | Khảo sát dịch vụ/nguồn dữ liệu, đọc tài liệu API, so sánh phương án — khi chưa cần chạy code |
+| **Chat tổng** (trụ sở) | Một chat cố định trong Claude Project "assistant-agent" | Nhận báo cáo task, kiểm tra, quyết định task kế tiếp, sinh prompt; bàn ý tưởng & thay đổi lộ trình |
+| **Khung chat Code** (phòng ban) | Một phiên mới ở mục Code (claude.ai/code) cho **mỗi task** | Đọc card task trong repo, tự làm tới khi xong, tự test, tự push lên GitHub, kết thúc bằng khối báo cáo |
+| **GitHub repo** (kho hồ sơ) | `trieutienthanh284/discord-personal-assistant` | Lưu code + card task (`docs/tasks/`) + báo cáo (`docs/tasks/reports/`) + bảng tiến độ (`docs/TASKS.md`) |
 
-### Khi nào dùng Chat, khi nào dùng Code
+Anh chỉ cần: dán prompt vào khung chat Code mới → đợi → đọc khối báo cáo cuối → dán báo cáo vào chat tổng → nhận prompt task kế.
 
-| Tình huống | Dùng |
+## Thiết lập một lần cho mục Code
+
+1. Mở claude.ai/code, kết nối GitHub.
+2. Cài **Claude GitHub App** cho repo `discord-personal-assistant` (repo private bắt buộc phải có app mới clone/push được).
+3. Môi trường: dùng môi trường mặc định (mạng giới hạn, vẫn cài được thư viện Python). Riêng các task khảo sát
+   (T06, T09, T16) có thể cần mở thêm tên miền — báo cáo task sẽ nói rõ nếu cần.
+4. **Không** cần đưa token Discord/Gemini vào môi trường cloud: mọi task được thiết kế để test offline.
+   Bot chạy thật ở máy anh (docs/SETUP.md) hoặc nơi chạy 24/7 (T16).
+
+## Vòng đời một task
+
+```
+Chat tổng ──prompt "Thực hiện task TXX"──▶ Khung chat Code mới (repo discord-personal-assistant)
+                                             │ đọc CLAUDE.md + card TXX + báo cáo task phụ thuộc
+                                             │ tự làm → test → quét bí mật
+                                             │ ghi docs/tasks/reports/TXX.md, cập nhật docs/TASKS.md
+                                             │ merge vào main, push GitHub
+Chat tổng ◀──── khối "BÁO CÁO TASK TXX" ─────┘ (tin nhắn cuối của khung chat Code)
+   │ kiểm tra → (cần duyệt? hỏi anh) → prompt task kế tiếp
+```
+
+Task chỉ dừng giữa chừng khi bị chặn thật (thiếu khóa, cần anh duyệt nguồn, thiếu quyền mạng). Khi đó nó vẫn
+push phần làm được và báo đúng thứ còn thiếu.
+
+## Mẫu prompt cho khung chat Code (chat tổng sinh ra)
+
+```text
+Thực hiện TASK <ID> trong repo trieutienthanh284/discord-personal-assistant.
+Làm theo mục "Chế độ task" và "Kết thúc task" trong CLAUDE.md; card: docs/tasks/<ID>-*.md.
+Tự làm đến khi đạt tiêu chí hoàn thành, không hỏi xác nhận kế hoạch; chỉ dừng khi bị chặn thật.
+Tin nhắn cuối cùng phải là khối "BÁO CÁO TASK <ID>".
+
+Điều chỉnh từ chat tổng: <không có | danh sách điều chỉnh, nguồn đã duyệt, quyết định của anh>
+```
+
+## Chat tổng xử lý báo cáo như thế nào
+
+1. Đối chiếu báo cáo với card: đủ tiêu chí? test/quét bí mật xanh? có làm ngoài phạm vi? đổi phần dùng chung?
+2. Trạng thái:
+   - ✅ → chọn task kế theo `docs/TASKS.md` (thứ tự đề xuất, phụ thuộc đã xong).
+   - ⚠️ → quyết định: task bù (cùng ID, kèm điều chỉnh) hay đi tiếp và ghi nợ.
+   - ⛔ → nói anh cần làm gì (khóa, quyền mạng...), sau đó chạy lại cùng task.
+   - ⏸️ (spike T06/T09, chọn nơi chạy T16) → trình bày đề xuất ngắn gọn, chờ anh duyệt, ghi quyết định vào
+     "Điều chỉnh từ chat tổng" của prompt task kế.
+3. Sinh prompt theo mẫu trên. Mỗi lần chỉ một prompt (trừ khi anh muốn chạy song song các task độc lập).
+4. Giai đoạn 2: trước khi bắt đầu T17+, chat tổng viết card chi tiết (có thể giao cho một task "viết card").
+
+## Nơi lưu hồ sơ
+
+| Hồ sơ | Ở đâu |
 |---|---|
-| "Nên làm tính năng X thế nào?", đổi thứ tự ưu tiên, thêm ý tưởng mới | Chat tổng |
-| Báo cáo cuối phiên, cần prompt cho phiên sau | Chat tổng |
-| So sánh nguồn dữ liệu, giá dịch vụ, đọc điều khoản API | Chat nghiên cứu |
-| Bất cứ việc gì đụng tới file trong repo, cần chạy lệnh, cần `.env` | Claude Code |
-| Bot báo lỗi khi chạy thật | Claude Code (dán log vào phiên đang làm) |
-| Lỗi nhỏ, câu hỏi khái niệm không cần chạy code | Chat tổng hoặc phiên đang làm |
-
-Vì sao code không làm trong chat: chat không có `.env` của anh, không chạy được bot thật và không thấy trạng thái repo trên máy anh. Claude Code có đủ ba thứ đó.
-
-## Vòng đời một phiên
-
-```
-Chat tổng ──(1) prompt phiên NN──▶ Claude Code (phiên mới, nhánh session/NN-slug)
-                                        │ (2) đọc CLAUDE.md, ROADMAP, báo cáo phiên trước
-                                        │ (3) xác nhận phạm vi → làm → test → commit dần
-                                        │ (4) CHỈ kết thúc khi anh nói "kết thúc phiên"
-                                        │ (5) viết docs/sessions/SESSION-NN.md, cập nhật ROADMAP,
-                                        │     check_secrets + test, merge vào main, push
-Chat tổng ◀──(6) khối "BÁO CÁO PHIÊN NN"─┘
-   │ (7) kiểm tra, ghi lịch sử, điều chỉnh lộ trình
-   └──▶ (1) prompt phiên NN+1
-```
-
-Quy tắc:
-- Mỗi phiên = một phiên Claude Code mới (context sạch), làm trên nhánh `session/NN-<slug>`.
-- Phiên **chỉ kết thúc khi anh nói** "kết thúc phiên" (hoặc tương tự). Claude không tự cắt/đóng phiên.
-- Việc phát sinh ngoài phạm vi → ghi vào mục "Đề xuất" của báo cáo, không tự làm.
-- Chat tổng chỉ quyết bước tiếp theo khi đã có đủ báo cáo + kết quả của phiên trước.
-
-## Mẫu prompt mở phiên (chat tổng sinh ra, anh dán vào Claude Code)
-
-```text
-# PHIÊN NN — <Tên phiên>
-Repo: trieutienthanh284/discord-personal-assistant · Tạo nhánh session/NN-<slug> từ main.
-Đọc trước: CLAUDE.md, docs/ROADMAP.md (mục SNN), docs/ARCHITECTURE.md, docs/sessions/SESSION-<NN-1>.md
-
-Mục tiêu: ...
-Làm:
-- ...
-Không làm (ngoài phạm vi):
-- ...
-Tiêu chí hoàn thành:
-- [ ] ...
-Lưu ý riêng: ...
-
-Bắt đầu bằng việc tóm tắt lại phạm vi + kế hoạch ngắn để tôi xác nhận.
-Chỉ kết thúc khi tôi nói "kết thúc phiên" — khi đó làm đúng mục "Kết thúc phiên" trong CLAUDE.md.
-```
-
-## Mẫu báo cáo cuối phiên (Claude Code in ra, anh dán về chat tổng)
-
-```text
-=== BÁO CÁO PHIÊN NN — <Tên phiên> ===
-Ngày: dd/mm/yyyy · Nhánh: session/NN-<slug> · Commit cuối trên main: <hash>
-
-1. Mục tiêu phiên: ...
-2. Đã hoàn thành:
-   - ...
-3. Chưa xong / hoãn (lý do):
-   - ...
-4. Quyết định kỹ thuật (kèm lý do):
-   - ...
-5. Thay đổi phần dùng chung (core/services/config) và ảnh hưởng tới module khác:
-   - ... (hoặc "Không có")
-6. Kiểm thử: pytest <x passed>, ruff OK, check_secrets OK; thử thật trên Discord: ...
-7. Cấu hình & bí mật mới: biến .env mới (chỉ tên): ... · file mới bị gitignore: ...
-8. Vấn đề tồn đọng / rủi ro:
-   - ...
-9. Việc anh cần làm (khóa API, thiết lập...):
-   - ...
-10. Đề xuất cho phiên tiếp theo:
-   - ...
-Quy tắc đã tuân thủ: [x] không commit bí mật [x] test xanh [x] không import chéo module
-                     [x] cập nhật ROADMAP + báo cáo phiên [x] chỉ kết thúc khi được yêu cầu
-=== HẾT BÁO CÁO ===
-```
-
-## Tổ chức trên Claude
-
-- Tạo một **Claude Project** cho dự án (ví dụ "Trợ lý Discord"); đặt chat tổng và mọi chat nghiên cứu vào đó.
-- Claude Code (VS Code) làm việc trực tiếp trên repo nên không cần nằm trong Project; báo cáo phiên là cầu nối.
-- Tài liệu gốc luôn là các file trong repo (`docs/`). Nếu đưa tài liệu vào Project knowledge, nhớ cập nhật lại sau mỗi phiên để không bị cũ.
+| Báo cáo rút gọn | Tin nhắn cuối của khung chat Code (anh dán về chat tổng) |
+| Báo cáo đầy đủ | `docs/tasks/reports/<ID>.md` trên GitHub |
+| Tiến độ tổng | `docs/TASKS.md` trên GitHub |
+| Quyết định chọn nguồn | `docs/decisions/ADR-*.md` |
+| Sổ tay chat tổng | Tài liệu `HUB.md` trong Claude Project "assistant-agent" |
