@@ -10,7 +10,7 @@ Trợ lý cá nhân đa bot chạy local trên Windows. Giao diện giống mộ
 | **Terra** | Việc nội bộ: hồ sơ, cấu hình, duyệt nguồn dữ liệu, báo nguồn hỏng |
 | **Mercury** | Tự chuyển tin nhắn không có @ tới đúng bot |
 
-**Trạng thái:** đang xây dựng. Xem tiến độ ở [`docs/PROGRESS.md`](docs/PROGRESS.md) (sẽ có khi bắt đầu).
+**Trạng thái:** đang xây dựng. Xem tiến độ ở [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Nguyên tắc
 - Mỗi tính năng là một module độc lập dạng plugin. Thêm module mới không động tới module cũ.
