@@ -56,7 +56,14 @@ export type Prefs = { theme: "dark" | "light"; right_panel: boolean };
 export type PanelData = {
   today: { id: string; start: string; title: string; color?: string }[];
   upcoming: { id: string; start: string; title: string }[];
-  pending: { id: string; label: string; room_id: string; message_id: number }[];
-  sources: { id: string; name: string; health: "ok" | "degraded" | "broken" | "unknown" }[];
+  pending: { kind: "source" | "action"; id: string; label: string; module_id: string }[];
+  sources: {
+    id: string;
+    name: string;
+    module_id: string;
+    status: "pending" | "approved" | "denied" | "revoked";
+    health: "ok" | "degraded" | "broken" | "unknown";
+    last_error_kind: string | null;
+  }[];
   calendar_connected: boolean;
 };

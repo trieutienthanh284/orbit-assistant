@@ -86,6 +86,61 @@ test("Sảnh: tin không @ trong 10 phút sau khi Venus trả lời → coi là 
   await expect(page.locator('[data-testid="bot-message"][data-bot="cinema"]').last()).toContainText("suất muộn hơn");
 });
 
+test("Sảnh: 'ok cảm ơn' chốt task thành chip; câu không @ được Mercury chuyển cho Venus", async ({ page }) => {
+  await open(page);
+  const box = page.getByRole("textbox", { name: "Soạn tin nhắn" });
+  await box.fill("@venus ok cảm ơn");
+  await page.keyboard.press("Enter");
+  const chip = page.getByTestId("task-summary").last();
+  await expect(chip).toBeVisible();
+  await expect(chip).toContainText("Đã chốt: tối nay có phim gì hay");
+  // tin "@venus ok cảm ơn" thuộc task đã đóng → ẩn khỏi luồng chính
+  await expect(page.getByTestId("user-bubble").filter({ hasText: "ok cảm ơn" })).toHaveCount(0);
+  await chip.click();
+  await expect(page.getByTestId("task-history").last()).toContainText("thế còn suất muộn hơn?");
+  await box.fill("tối nay có phim gì hay không");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("system-line").last()).toHaveText("↪ Mercury chuyển cho @Venus");
+  await expect(page.locator('[data-testid="bot-message"][data-bot="cinema"]').last()).toContainText("tối nay có phim gì hay không");
+  await shot(page, "09-routing-and-summary");
+});
+
+test("Terra báo thiếu cấu hình trong phòng riêng (không có key)", async ({ page }) => {
+  await open(page);
+  await page.locator('[data-room="dm:system"]').click();
+  const list = page.getByTestId("checklist").first();
+  await expect(list).toBeVisible();
+  await expect(list).toContainText("GEMINI_API_KEY");
+  const box = page.getByRole("textbox", { name: "Soạn tin nhắn" });
+  await box.fill("nguồn");
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-block-type="source_status"]').last()).toContainText("OpenRouteService");
+  await shot(page, "10-terra");
+});
+
+test("/#/cards: mẫu đủ mọi type card, không có card tạm", async ({ page }) => {
+  await page.goto("/#/cards");
+  const gallery = page.getByTestId("cards-gallery");
+  await expect(gallery).toBeVisible();
+  const types = await gallery.locator("[data-sample]").evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("data-sample")))]);
+  for (const t of ["text", "notice", "event_list", "event_draft", "conflict_warning", "slot_options", "event_created", "showtime_list",
+    "room_table", "approval_request", "source_status", "profile_confirm", "task_summary", "bot_chips"]) {
+    expect(types).toContain(t);
+  }
+  await expect(gallery.getByText("Chưa có giao diện cho card")).toHaveCount(0);
+  await expect(gallery.getByTestId("source-footer").first()).toContainText("lấy lúc");
+  // room_table: phân trang + sắp xếp phía client
+  const table = gallery.locator('[data-sample="room_table"]');
+  await expect(table.getByTestId("room-page")).toHaveText("Trang 1/2");
+  await table.getByRole("button", { name: "Giá" }).click();
+  await expect(table.locator("tbody tr").first()).toContainText("Nhà nghỉ Giả C");
+  await page.setViewportSize({ width: 1100, height: 2600 });
+  await shot(page, "11-cards-dark");
+  await gallery.getByRole("button", { name: "Giao diện sáng" }).click();
+  await shot(page, "12-cards-light");
+  await gallery.getByRole("button", { name: "Giao diện tối" }).click();
+});
+
 test("Phòng riêng: không cần @, có chip thao tác nhanh", async ({ page }) => {
   await open(page);
   await page.locator('[data-room="dm:schedule"]').click();

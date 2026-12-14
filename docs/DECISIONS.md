@@ -41,3 +41,7 @@
 | 2026-12-15 | `profile.set` không ghi ngay: Terra đăng `profile_confirm` vào phòng được chỉ định, chỉ ghi khi người dùng bấm Xác nhận | Spec 4.4 + F10 "Terra không tự đổi cấu hình" |
 | 2026-12-15 | Thêm phụ thuộc `tzdata` (và `--collect-data tzdata` khi build exe) | Windows không có cơ sở dữ liệu múi giờ IANA cho `zoneinfo` |
 | 2026-12-15 | pytest và e2e dùng `ORBIT_CONFIG_DIR` rỗng | Không đọc `.env`/`profile.local.yaml` thật → không key thật, không gửi địa chỉ thật ra mạng khi test |
+| 2026-12-15 | Sự kiện `task_closed` gửi kèm `message_ids` đã archived | Tin người dùng được gắn vào task sau khi đã broadcast nên client không biết `task_id` của nó |
+| 2026-12-15 | Nút có `payload.url` (style link / `open_url`) mở link ngoài ngay trên client, không gọi server | "Mở trang" không cần backend |
+| 2026-12-15 | `showtime_list`: nút 📅 mỗi dòng gửi action `add_to_calendar` kèm `item_index`; `slot_options`: bấm phương án gửi `choose` kèm `option_id`; `event_draft`: nút primary gửi kèm `fields` đã sửa | Card dùng chung giao thức `card_action`, module không viết UI |
+| 2026-12-15 | `room_table` sắp xếp/phân trang phía client; thứ tự gốc do module tính | Không cần gọi lại server khi đổi cách xem |

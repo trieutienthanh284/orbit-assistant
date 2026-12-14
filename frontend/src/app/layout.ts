@@ -14,6 +14,16 @@ export function useWindowWidth() {
   return w;
 }
 
+export function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash;
+}
+
 export function useLayout() {
   const width = useWindowWidth();
   return { width, rail: width < RAIL_BELOW, panelInline: width >= PANEL_INLINE_FROM };

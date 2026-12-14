@@ -335,7 +335,13 @@ class Orbit:
         if closed is None:
             return
         await self.hub.broadcast(
-            "task_closed", {"task_id": task_id, "room_id": closed["room_id"], "summary": closed["summary"]}
+            "task_closed",
+            {
+                "task_id": task_id,
+                "room_id": closed["room_id"],
+                "summary": closed["summary"],
+                "message_ids": closed["message_ids"],
+            },
         )
         await self.post_message(closed["room_id"], closed["module_id"], [self.tasks.summary_block(closed)])
 

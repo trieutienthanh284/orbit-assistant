@@ -146,15 +146,17 @@ class TaskService:
             {"s": status, "sum": text, "t": utcnow(), "r": reason, "id": task_id},
         )
         await self.db.execute("UPDATE messages SET archived = 1 WHERE task_id = :id", {"id": task_id})
-        count = await self.db.fetch_one(
-            "SELECT COUNT(*) AS n FROM messages WHERE task_id = :id", {"id": task_id}
+        rows = await self.db.fetch_all(
+            "SELECT id FROM messages WHERE task_id = :id ORDER BY id", {"id": task_id}
         )
+        ids = [r["id"] for r in rows]
         return {
             **task,
             "status": status,
             "summary": text,
             "close_reason": reason,
-            "message_count": count["n"] if count else 0,
+            "message_count": len(ids),
+            "message_ids": ids,
         }
 
     def summary_block(self, closed: dict[str, Any]) -> Block:

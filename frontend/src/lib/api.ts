@@ -24,4 +24,8 @@ export const api = {
   prefs: () => req<Prefs>("/api/prefs"),
   setPrefs: (p: Partial<Prefs>) => req<Prefs>("/api/prefs", { method: "PUT", body: JSON.stringify(p) }),
   panel: () => req<PanelData>("/api/panel/today"),
+  taskMessages: (taskId: string) =>
+    req<{ task: { id: string; title: string; summary: string; status: string }; messages: Message[] }>(
+      `/api/tasks/${encodeURIComponent(taskId)}/messages`,
+    ),
 };

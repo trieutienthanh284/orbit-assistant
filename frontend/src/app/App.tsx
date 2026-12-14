@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CardsGallery } from "../cards/CardsGallery";
 import { ChatHeader } from "../components/ChatHeader";
 import { Composer } from "../components/Composer";
 import { MessageList } from "../components/MessageList";
@@ -6,7 +7,7 @@ import { RightPanel } from "../components/RightPanel";
 import { Sidebar } from "../components/Sidebar";
 import { useStore } from "../lib/store";
 import { connectWs } from "../lib/ws";
-import { useLayout } from "./layout";
+import { useHash, useLayout } from "./layout";
 
 export function App() {
   const ready = useStore((s) => s.ready);
@@ -17,6 +18,7 @@ export function App() {
   const init = useStore((s) => s.init);
   const [error, setError] = useState<string | null>(null);
   const { rail, panelInline } = useLayout();
+  const hash = useHash();
 
   useEffect(() => {
     init().catch((e: unknown) => setError(String(e)));
@@ -42,6 +44,8 @@ export function App() {
       </div>
     );
   }
+
+  if (hash === "#/cards") return ready ? <CardsGallery /> : null;
 
   return (
     <div className="relative flex h-full overflow-hidden" data-ready={ready ? "1" : "0"}>

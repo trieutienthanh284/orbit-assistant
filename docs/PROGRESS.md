@@ -40,19 +40,19 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
 - [x] Bus + capability (`orbit/core/bus.py`, JSON Schema qua `/api/capabilities`)
 - [~] LLM wrapper (structured output, retry, `llm_usage`) xong; chọn model qua models.list đã có code + test — chạy thật khi có `GEMINI_API_KEY`
 - [x] Mercury (từ khóa → Gemini)
-- [ ] Block schema đủ type + card renderer + trang `/#/cards`
+- [x] Block schema đủ type + card renderer + trang `/#/cards`
 - [x] Vòng đời task + ngữ cảnh (F3)
-- [x] Source Gateway + card duyệt nguồn (backend; card UI đang làm)
+- [x] Source Gateway + card duyệt nguồn
 - [x] Terra: hồ sơ, địa chỉ nhà, nguồn, báo lỗi, token
 - [x] geo (Nominatim + ORS + công thức mục 8)
 - Nghiệm thu:
-  - [ ] 1. Demo gọi capability qua bus; test bắt vi phạm import chéo
-  - [ ] 2. Mercury định tuyến (có key) / Terra báo thiếu key
-  - [ ] 3. Prompt chỉ chứa task đang mở; task đóng thành chip
-  - [ ] 4. Nguồn thử nghiệm: duyệt / thu hồi / báo lỗi đúng loại
-  - [ ] 5. Geocode địa chỉ nhà → `profile_confirm`; "@terra tôi chuyển nhà…"
-  - [ ] 6. Unit test công thức di chuyển + ước tính thô
-- [ ] Báo cáo `docs/reports/phase-0.2.md`
+  - [x] 1. Demo gọi capability qua bus; test bắt vi phạm import chéo
+  - [x] 2. Mercury định tuyến (có key: test với Gemini giả; chờ key thật để thử tay) / Terra báo thiếu key
+  - [x] 3. Prompt chỉ chứa task đang mở; task đóng thành chip
+  - [x] 4. Nguồn thử nghiệm: duyệt / thu hồi / báo lỗi đúng loại
+  - [x] 5. Geocode địa chỉ nhà → `profile_confirm`; "@terra tôi chuyển nhà…"
+  - [x] 6. Unit test công thức di chuyển + ước tính thô
+- [x] Báo cáo `docs/reports/phase-0.2.md`
 
 ## Giai đoạn 1 — Saturn
 - [ ] Hướng dẫn Phụ lục B (🛑 người dùng tự làm) → `secrets/google_client_secret.json`

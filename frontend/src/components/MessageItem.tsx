@@ -102,5 +102,9 @@ function BotMessage({ m, cont }: { m: Message; cont: boolean }) {
 }
 
 function SystemLine({ m }: { m: Message }) {
-  return <div className="my-2 text-center text-[12px] text-faint">{m.text}</div>;
+  return (
+    <div className="my-2 text-center text-[12px] text-faint" data-testid="system-line">
+      {m.text}
+    </div>
+  );
 }

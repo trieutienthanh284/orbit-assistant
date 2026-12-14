@@ -29,6 +29,8 @@ type State = {
   closeOverlay: () => void;
   setConnected: (c: boolean) => void;
   insertDraft: (text: string) => void;
+  taskClosed: (roomId: string, taskId: string, messageIds: number[]) => void;
+  refreshPanel: () => void;
   botById: (id: string | null | undefined) => Bot | undefined;
 };
 
@@ -153,6 +155,21 @@ export const useStore = create<State>((set, get) => ({
 
   insertDraft(text) {
     set({ draftInsert: { roomId: get().activeRoomId, text, nonce: Date.now() } });
+  },
+
+  taskClosed(roomId, taskId, messageIds) {
+    // tin của task đã đóng → archived; chip task_summary đến ngay sau qua message_created
+    set((s) => {
+      const room = s.messages[roomId];
+      if (!room?.loaded) return {};
+      const ids = new Set(messageIds);
+      const items = room.items.filter((m) => m.task_id !== taskId && !ids.has(m.id));
+      return { messages: { ...s.messages, [roomId]: { ...room, items } } };
+    });
+  },
+
+  refreshPanel() {
+    void api.panel().then((panel) => set({ panel }));
   },
 
   botById(id) {
