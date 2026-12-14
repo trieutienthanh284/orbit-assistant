@@ -79,4 +79,4 @@ cd ..\frontend; npm test; npm run build; npm run e2e
 - Trước Giai đoạn 1: làm Phụ lục B (Google Cloud OAuth), mình sẽ hướng dẫn từng bước.
 - Chạy `./scripts/create_shortcut.ps1` nếu chưa chạy.
 
-## Commit: <hash> · Repo: https://github.com/trieutienthanh284/orbit-assistant
+## Commit: 8959b35 · Repo: https://github.com/trieutienthanh284/orbit-assistant

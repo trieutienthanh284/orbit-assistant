@@ -52,7 +52,7 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
   - [x] 4. Nguồn thử nghiệm: duyệt / thu hồi / báo lỗi đúng loại
   - [x] 5. Geocode địa chỉ nhà → `profile_confirm`; "@terra tôi chuyển nhà…"
   - [x] 6. Unit test công thức di chuyển + ước tính thô
-- [x] Báo cáo `docs/reports/phase-0.2.md`
+- [x] Báo cáo `docs/reports/phase-0.2.md` (`8959b35`)
 
 ## Giai đoạn 1 — Saturn
 - [ ] Hướng dẫn Phụ lục B (🛑 người dùng tự làm) → `secrets/google_client_secret.json`
