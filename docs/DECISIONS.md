@@ -28,3 +28,16 @@
 | 2026-12-15 | Giao diện mặc định gọn (spec v0.3): cửa sổ 1100×700 (tối thiểu 900×600), sidebar 232px / dải icon 68px khi < 960px, panel phải 288px — cột khi ≥ 1240px, ngăn trượt khi hẹp hơn | Người dùng yêu cầu cửa sổ mặc định nhỏ; trước đó ở < 1280px nút panel không có tác dụng |
 | 2026-12-15 | Trạng thái panel dạng cột lưu trong prefs; ngăn trượt không lưu, tự đóng khi Esc/bấm ra ngoài/đổi phòng | Ngăn trượt che khung chat nên không nên tự mở lại |
 | 2026-12-15 | Viewport mặc định của e2e = 1100×700 (đúng cỡ cửa sổ app); thêm test 1400 và 900 | Test phải phản ánh cỡ người dùng thấy |
+| 2026-12-15 | Gemini gọi thẳng REST `generativelanguage.googleapis.com` bằng httpx (header `x-goog-api-key`), không qua Source Gateway | Gateway dành cho nguồn dữ liệu bên thứ ba cần duyệt; Gemini là dịch vụ AI người dùng tự cấu hình key. Vẫn có retry, timeout, `llm_usage` |
+| 2026-12-15 | Nominatim và OpenRouteService đăng ký là nguồn `core` tự duyệt (vẫn đi qua gateway: rate limit, log, health) | Hạ tầng lõi do người dùng cấu hình; nếu phải duyệt thì lần chạy đầu sẽ kẹt chờ duyệt trước khi geocode địa chỉ nhà |
+| 2026-12-15 | Email Nominatim gửi trong header `User-Agent`, không đưa vào query string | Spec mục 11: không gửi dữ liệu cá nhân trong query string; chính sách Nominatim chấp nhận UA định danh |
+| 2026-12-15 | Mercury: luật từ khóa lấy từ `intents_hint` của manifest (cụm dài được nhiều điểm); thắng rõ → tin cậy 0,9 (cách 1 điểm) / 0,75; hoà hoặc không khớp → Gemini fast; không key → chip chọn bot | Rẻ, nhanh, không phụ thuộc key; module mới tự có luật qua manifest |
+| 2026-12-15 | Dòng định tuyến `↪ Mercury chuyển cho @X` lưu thành tin `system` | Vẫn thấy sau khi tải lại lịch sử |
+| 2026-12-15 | Follow-up trong Sảnh dựa trên task đang mở cập nhật trong 10 phút (thay cho "bot vừa trả lời") | Đúng F1; task là đơn vị ngữ cảnh |
+| 2026-12-15 | Đóng task: cụm "xong / ok cảm ơn / thôi…" (so khớp nguyên câu), module gọi `turn.close_task()`, hoặc không hoạt động 2 giờ (quét 10 phút/lần). Phát hiện "yêu cầu mới khác hẳn" bằng LLM để module tự làm khi có key | Không tốn token cho mọi tin; module biết rõ khi nào xong |
+| 2026-12-15 | Tin của task đã đóng bị ẩn khỏi danh sách tin (archived), thay bằng chip `task_summary`; mở lại qua `GET /api/tasks/{id}/messages` | F3 + spec 5.2 "Task đã chốt" |
+| 2026-12-15 | `ModuleContext.db` là `ModuleDB`: chặn SQL chạm bảng core (regex sau FROM/JOIN/INTO/UPDATE/TABLE) | Spec 4.2 "db chỉ bảng của module" |
+| 2026-12-15 | Module chỉ nhận `SourcesFacade` (đăng ký/ fetch/ báo lỗi); duyệt/thu hồi chỉ Terra qua `ctx.admin` (module `system`) | Bot nghiệp vụ không tự duyệt nguồn |
+| 2026-12-15 | `profile.set` không ghi ngay: Terra đăng `profile_confirm` vào phòng được chỉ định, chỉ ghi khi người dùng bấm Xác nhận | Spec 4.4 + F10 "Terra không tự đổi cấu hình" |
+| 2026-12-15 | Thêm phụ thuộc `tzdata` (và `--collect-data tzdata` khi build exe) | Windows không có cơ sở dữ liệu múi giờ IANA cho `zoneinfo` |
+| 2026-12-15 | pytest và e2e dùng `ORBIT_CONFIG_DIR` rỗng | Không đọc `.env`/`profile.local.yaml` thật → không key thật, không gửi địa chỉ thật ra mạng khi test |

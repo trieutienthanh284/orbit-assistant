@@ -11,7 +11,7 @@ import sys
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import yaml
 from pydantic import BaseModel, Field
@@ -63,28 +63,144 @@ class CardAction:
     payload: dict[str, Any] = field(default_factory=dict)
 
 
+class TurnRuntime(Protocol):
+    """Phần runtime mà TurnContext gọi tới (do core cài đặt)."""
+
+    async def post(self, turn: TurnContext, blocks: list[Block], text: str = "") -> dict[str, Any]: ...
+    async def update_card(
+        self,
+        message_id: int,
+        block_id: str,
+        *,
+        state: str | None = None,
+        data: dict[str, Any] | None = None,
+        actions: list[dict[str, Any]] | None = None,
+    ) -> None: ...
+    async def set_task_state(self, turn: TurnContext, state: dict[str, Any]) -> None: ...
+    async def close_task(self, turn: TurnContext, summary: str | None, reason: str) -> None: ...
+
+
 @dataclass
 class TurnContext:
+    """Một lượt xử lý (spec 4.2): phòng, task hiện tại (state + tin gần nhất), reply/update_card/ask."""
+
     room_id: str
     room_kind: str
     module_id: str
-    notify: Callable[[str, dict[str, Any]], Awaitable[None]] | None = None
+    task: dict[str, Any] | None = None
+    history: list[dict[str, str]] = field(default_factory=list)  # ≤ N tin của task đang mở (đã rút gọn)
+    runtime: TurnRuntime | None = None
+
+    @property
+    def task_id(self) -> str | None:
+        return self.task["id"] if self.task else None
+
+    @property
+    def state(self) -> dict[str, Any]:
+        return dict(self.task["state"]) if self.task else {}
+
+    async def reply(self, *blocks: Block, text: str = "") -> dict[str, Any] | None:
+        """Đăng ngay một tin (vd tiến trình) — ngoài danh sách block trả về cuối lượt."""
+        if self.runtime is None:
+            return None
+        return await self.runtime.post(self, list(blocks), text)
+
+    async def ask(self, question: str, options: list[str]) -> dict[str, Any] | None:
+        """Hỏi lại khi thiếu tham số: câu hỏi + chip trả lời nhanh."""
+        from orbit.core.blocks import Action
+
+        block = Block(
+            type="bot_chips",
+            owner_module=self.module_id,
+            data={"message": question, "mode": "reply"},
+            actions=[Action(id="reply", label=o, payload={"text": o}) for o in options],
+        )
+        return await self.reply(block)
+
+    async def update_card(self, message_id: int, block_id: str, **changes: Any) -> None:
+        if self.runtime is not None:
+            await self.runtime.update_card(message_id, block_id, **changes)
+
+    async def set_state(self, state: dict[str, Any]) -> None:
+        if self.task is not None:
+            self.task["state"] = state
+        if self.runtime is not None:
+            await self.runtime.set_task_state(self, state)
+
+    async def close_task(self, summary: str | None = None, reason: str = "done") -> None:
+        if self.runtime is not None:
+            await self.runtime.close_task(self, summary, reason)
+
+
+_CORE_TABLES = (
+    "rooms",
+    "messages",
+    "tasks",
+    "pending_actions",
+    "sources",
+    "fetch_log",
+    "cache",
+    "geo_places",
+    "geo_routes",
+    "profile",
+    "llm_usage",
+    "schema_migrations",
+)
+_CORE_TABLE_RE = re.compile(
+    r"\b(?:from|join|into|update|table)\s+[\"`]?(" + "|".join(_CORE_TABLES) + r")\b", re.I
+)
+
+
+class ModuleDB:
+    """DB cho module: chỉ bảng của module (tiền tố riêng). Chạm bảng core → PermissionError."""
+
+    def __init__(self, db: Any, module_id: str):
+        self._db = db
+        self.module_id = module_id
+
+    def _check(self, sql: str) -> None:
+        m = _CORE_TABLE_RE.search(sql)
+        if m:
+            raise PermissionError(f"module {self.module_id} không được truy cập bảng core '{m.group(1)}'")
+
+    async def execute(self, sql: str, params: dict[str, Any] | None = None) -> Any:
+        self._check(sql)
+        return await self._db.execute(sql, params)
+
+    async def execute_many(self, sql: str, rows: list[dict[str, Any]]) -> None:
+        self._check(sql)
+        await self._db.execute_many(sql, rows)
+
+    async def fetch_all(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        self._check(sql)
+        return await self._db.fetch_all(sql, params)
+
+    async def fetch_one(self, sql: str, params: dict[str, Any] | None = None) -> dict[str, Any] | None:
+        self._check(sql)
+        return await self._db.fetch_one(sql, params)
 
 
 @dataclass
 class ModuleContext:
-    """Dịch vụ core cấp cho module. Giai đoạn 0.2 bổ sung bus, llm, sources, geo, profile."""
+    """Dịch vụ core cấp cho module (spec 4.2): bus, llm, db, sources, geo, profile (chỉ đọc), config, log.
+
+    `post(room_id, blocks)` đăng tin vào phòng (vd Terra gửi card duyệt nguồn).
+    `directory()` trả danh sách bot (persona + intents_hint) — để Mercury phân loại mà không import module khác.
+    `admin` chỉ có ở module `system` (Terra): ghi hồ sơ, thống kê token, dọn dẹp DB.
+    """
 
     module_id: str
     config: dict[str, Any]
     log: logging.Logger
-    services: dict[str, Any] = field(default_factory=dict)
-
-    def __getattr__(self, name: str) -> Any:
-        services = self.__dict__.get("services", {})
-        if name in services:
-            return services[name]
-        raise AttributeError(name)
+    bus: Any = None
+    llm: Any = None
+    db: ModuleDB | None = None
+    sources: Any = None
+    geo: Any = None
+    profile: Any = None
+    post: Callable[..., Awaitable[dict[str, Any]]] | None = None
+    directory: Callable[[], list[dict[str, Any]]] | None = None
+    admin: Any = None
 
 
 class BotModule:

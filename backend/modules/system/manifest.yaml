@@ -15,8 +15,12 @@ bot:
   - Nguồn dữ liệu
   - Token tháng này
   has_room: true
-capabilities_provided: []
+capabilities_provided:
+- profile.get
+- profile.set
+- sources.check
+- sources.report_failure
 capabilities_required: []
 sources: []
 intents_hint:
-- hồ sơ, địa chỉ nhà, cấu hình, nguồn, token, hệ thống
+- hồ sơ, địa chỉ nhà, chuyển nhà, cấu hình, nguồn dữ liệu, token, kiểm tra hệ thống

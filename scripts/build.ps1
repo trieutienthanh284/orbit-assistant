@@ -35,6 +35,7 @@ Write-Host "==> PyInstaller"
   --add-data "$root\build\build_info.json;." `
   --collect-submodules uvicorn `
   --collect-submodules websockets `
+  --collect-data tzdata `
   --hidden-import aiosqlite `
   --hidden-import sqlalchemy.dialects.sqlite.aiosqlite `
   --paths "$root\backend" `

@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +13,17 @@ from orbit.config import load_settings
 
 BACKEND = Path(__file__).resolve().parents[1]
 MODULES = BACKEND / "modules"
+
+
+@pytest.fixture(autouse=True)
+def isolated_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Không bao giờ đọc .env / profile.local.yaml thật trong test (không key thật, không địa chỉ thật, không mạng)."""
+    cfg = tmp_path / "config_root"
+    (cfg / "config").mkdir(parents=True)
+    monkeypatch.setenv("ORBIT_CONFIG_DIR", str(cfg))
+    for key in ("GEMINI_API_KEY", "ORS_API_KEY", "NOMINATIM_EMAIL"):
+        monkeypatch.delenv(key, raising=False)
+    return cfg
 
 
 @pytest.fixture
@@ -30,9 +42,33 @@ def modules_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return dst
 
 
-def make_client(home: Path) -> TestClient:
+def make_client(home: Path, **kwargs: Any) -> TestClient:
+    """kwargs: http_transport / llm_transport (httpx.MockTransport) để giả lập web và Gemini."""
     settings = load_settings(home)
-    return TestClient(create_app(settings, serve_frontend=False))
+    return TestClient(create_app(settings, serve_frontend=False, **kwargs))
+
+
+def orbit_of(client: TestClient) -> Any:
+    return client.app.state.orbit  # type: ignore[attr-defined]
+
+
+def run(client: TestClient, fn: Any, *args: Any) -> Any:
+    """Gọi hàm async trong event loop của app (TestClient portal)."""
+    assert client.portal is not None
+    return client.portal.call(fn, *args)
+
+
+def wait_idle(client: TestClient) -> None:
+    run(client, orbit_of(client).idle)
+
+
+def messages(client: TestClient, room: str) -> list[dict[str, Any]]:
+    return client.get(f"/api/rooms/{room}/messages").json()["messages"]
+
+
+def blocks_of(client: TestClient, room: str, btype: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """[(message, block)] có block type = btype trong phòng."""
+    return [(m, b) for m in messages(client, room) for b in m["blocks"] if b["type"] == btype]
 
 
 @pytest.fixture

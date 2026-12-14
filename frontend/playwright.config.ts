@@ -9,6 +9,8 @@ const port = Number(process.env.ORBIT_E2E_PORT ?? 8791);
 const home = path.join(root, ".orbit", "e2e-home");
 // Mỗi lần chạy e2e dùng DB sạch. Chỉ xoá ở tiến trình chính (worker cũng nạp file này khi server đang chạy).
 if (!process.env.TEST_WORKER_INDEX) fs.rmSync(home, { recursive: true, force: true });
+const e2eConfig = path.join(root, ".orbit", "e2e-config");
+fs.mkdirSync(e2eConfig, { recursive: true });
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,6 +32,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { ORBIT_DEV_API: "1" },
+    // cấu hình rỗng: không đọc .env / profile.local.yaml thật → không gọi mạng, dữ liệu cố định
+    env: { ORBIT_DEV_API: "1", ORBIT_CONFIG_DIR: e2eConfig },
   },
 });

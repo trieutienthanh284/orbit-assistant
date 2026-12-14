@@ -58,6 +58,11 @@ class Database:
         rows = await self.fetch_all(sql, params)
         return rows[0] if rows else None
 
+    async def vacuum(self) -> None:
+        async with self.engine.connect() as conn:
+            await conn.execution_options(isolation_level="AUTOCOMMIT")
+            await conn.exec_driver_sql("VACUUM")
+
     async def ensure_migrations_table(self) -> None:
         await self.execute(
             "CREATE TABLE IF NOT EXISTS schema_migrations ("

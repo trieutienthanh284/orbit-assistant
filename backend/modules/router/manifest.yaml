@@ -12,7 +12,8 @@ bot:
   intro: Mình chuyển tin nhắn không có @ tới đúng bot.
   quick_actions: []
   has_room: false
-capabilities_provided: []
+capabilities_provided:
+- router.classify
 capabilities_required: []
 sources: []
 intents_hint:

@@ -19,4 +19,4 @@ capabilities_provided: []
 capabilities_required: []
 sources: []
 intents_hint:
-- phim, rạp, suất chiếu, xem phim, vé
+- phim, rạp, rạp chiếu, suất chiếu, xem phim, vé phim, chiếu phim

@@ -18,13 +18,18 @@ def dm_room_id(module_id: str) -> str:
 
 
 def _row_to_message(row: dict[str, Any]) -> dict[str, Any]:
+    raw = row["blocks_json"] or "[]"
+    if row.get("compressed"):
+        from orbit.core.admin import decompress_text
+
+        raw = decompress_text(raw)
     return {
         "id": row["id"],
         "room_id": row["room_id"],
         "sender_kind": row["sender_kind"],
         "sender_module_id": row["sender_module_id"],
         "text": row["text"],
-        "blocks": json.loads(row["blocks_json"] or "[]"),
+        "blocks": json.loads(raw),
         "task_id": row["task_id"],
         "client_msg_id": row.get("client_msg_id"),
         "archived": bool(row["archived"]),
@@ -123,7 +128,7 @@ class ConversationService:
     ) -> dict[str, Any]:
         limit = max(1, min(limit, 200))
         params: dict[str, Any] = {"room": room_id, "limit": limit + 1}
-        where = "room_id = :room"
+        where = "room_id = :room AND archived = 0"
         if before is not None:
             where += " AND id < :before"
             params["before"] = before
@@ -134,6 +139,17 @@ class ConversationService:
         rows = rows[:limit]
         rows.reverse()
         return {"messages": [_row_to_message(r) for r in rows], "has_more": has_more}
+
+    async def get_message(self, message_id: int) -> dict[str, Any] | None:
+        row = await self.db.fetch_one("SELECT * FROM messages WHERE id = :id", {"id": message_id})
+        return _row_to_message(row) if row else None
+
+    async def update_blocks(self, message_id: int, blocks: list[dict[str, Any]]) -> dict[str, Any] | None:
+        await self.db.execute(
+            "UPDATE messages SET blocks_json = :b, compressed = 0 WHERE id = :id",
+            {"b": json.dumps(blocks, ensure_ascii=False), "id": message_id},
+        )
+        return await self.get_message(message_id)
 
     async def last_bot_in_room(self, room_id: str, since_iso: str) -> str | None:
         row = await self.db.fetch_one(

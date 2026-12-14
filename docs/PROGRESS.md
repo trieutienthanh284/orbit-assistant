@@ -36,15 +36,15 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
 - [x] Giao diện mặc định gọn 1100×700 theo yêu cầu người dùng (spec v0.3): sidebar 232px/dải icon, panel ngăn trượt; e2e 10 ✅
 
 ## Giai đoạn 0.2 — Lõi dịch vụ
-- [ ] Module loader + `_template` + test không import chéo
-- [ ] Bus + capability
-- [ ] LLM wrapper (structured output, retry, `llm_usage`); chọn model qua models.list
-- [ ] Mercury (từ khóa → Gemini)
+- [x] Module loader + `_template` + test không import chéo (`orbit/core/isolation.py`)
+- [x] Bus + capability (`orbit/core/bus.py`, JSON Schema qua `/api/capabilities`)
+- [~] LLM wrapper (structured output, retry, `llm_usage`) xong; chọn model qua models.list đã có code + test — chạy thật khi có `GEMINI_API_KEY`
+- [x] Mercury (từ khóa → Gemini)
 - [ ] Block schema đủ type + card renderer + trang `/#/cards`
-- [ ] Vòng đời task + ngữ cảnh (F3)
-- [ ] Source Gateway + card duyệt nguồn
-- [ ] Terra: hồ sơ, địa chỉ nhà, nguồn, báo lỗi, token
-- [ ] geo (Nominatim + ORS + công thức mục 8)
+- [x] Vòng đời task + ngữ cảnh (F3)
+- [x] Source Gateway + card duyệt nguồn (backend; card UI đang làm)
+- [x] Terra: hồ sơ, địa chỉ nhà, nguồn, báo lỗi, token
+- [x] geo (Nominatim + ORS + công thức mục 8)
 - Nghiệm thu:
   - [ ] 1. Demo gọi capability qua bus; test bắt vi phạm import chéo
   - [ ] 2. Mercury định tuyến (có key) / Terra báo thiếu key

@@ -19,4 +19,4 @@ capabilities_provided: []
 capabilities_required: []
 sources: []
 intents_hint:
-- phòng, khách sạn, homestay, nhà nghỉ, đặt phòng, du lịch
+- phòng nghỉ, khách sạn, homestay, nhà nghỉ, đặt phòng, thuê phòng, resort, hostel, chỗ ở

@@ -19,4 +19,4 @@ capabilities_provided: []
 capabilities_required: []
 sources: []
 intents_hint:
-- xem lịch, thêm lịch, nhắc, hẹn, giờ trống, xếp lịch
+- lịch, xem lịch, thêm lịch, lịch hôm nay, lịch tuần, nhắc, nhắc nhở, hẹn, cuộc hẹn, giờ trống, xếp lịch, sự kiện
