@@ -1,6 +1,6 @@
 # ORBIT — Trợ lý cá nhân đa bot chạy local
 
-> Đặc tả dự án · v0.2 · 15/12/2026 · Repo **public**: `trieutienthanh284/orbit-assistant`
+> Đặc tả dự án · v0.3 · 15/12/2026 · Repo **public**: `trieutienthanh284/orbit-assistant`
 > Đây là **nguồn sự thật duy nhất** của dự án. Claude Code đọc file này trước khi làm bất cứ việc gì.
 > Mọi thay đổi thiết kế phải được ghi vào file này (mục 14 – Changelog) trước khi code theo.
 > Thông tin cá nhân (địa chỉ nhà, quy ước lịch riêng, môn học…) **không** nằm ở đây. Chúng nằm trong
@@ -285,7 +285,7 @@ Conversation Service không biết UI là gì. Mỗi kênh là một adapter chu
 
 ## 5. Giao diện
 
-### 5.1 Bố cục (cửa sổ tối thiểu 1100×700, mặc định 1400×880)
+### 5.1 Bố cục (cửa sổ mặc định 1100×700 — gọn; tối thiểu 900×600; người dùng phóng to tuỳ ý)
 
 ```
 ┌──────────────┬──────────────────────────────────────────┬──────────────────┐
@@ -308,16 +308,16 @@ Conversation Service không biết UI là gì. Mỗi kênh là một adapter chu
 │ ⚙ Cài đặt ☾  │ [＋] Nhắn @ để gọi bot…              [➤] │                  │
 │              │ [Lịch hôm nay] [Lịch tuần] [Tìm giờ trống]│                  │
 └──────────────┴──────────────────────────────────────────┴──────────────────┘
-   264px                    co giãn (tối đa 860px nội dung)         320px (ẩn/hiện)
+   232px                    co giãn (tối đa 860px nội dung)         288px (ẩn/hiện)
 (♄ ♀ ♃ ⊕ = vị trí avatar hành tinh SVG; dữ liệu trong hình chỉ là ví dụ)
 ```
 
 ### 5.2 Thành phần & hành vi
 
-- **Sidebar trái:** logo, ô tìm kiếm tin nhắn; nhóm "NHÓM" (Sảnh Orbit, nơi gọi @ và các bot phối hợp); nhóm "TRÒ CHUYỆN RIÊNG" với từng bot (avatar hành tinh SVG + badge icon chức năng, tên, vai trò nhỏ, chấm chưa đọc). Mercury không có phòng riêng. Terra hiện huy hiệu ⚠ khi có nguồn lỗi. Đáy sidebar: người dùng, cài đặt, bật/tắt sáng tối.
+- **Sidebar trái (232px; cửa sổ < 960px thì thu thành dải icon 68px, rê chuột hiện tên):** logo, ô tìm kiếm tin nhắn; nhóm "NHÓM" (Sảnh Orbit, nơi gọi @ và các bot phối hợp); nhóm "TRÒ CHUYỆN RIÊNG" với từng bot (avatar hành tinh SVG + badge icon chức năng, tên, vai trò nhỏ, chấm chưa đọc). Mercury không có phòng riêng. Terra hiện huy hiệu ⚠ khi có nguồn lỗi. Đáy sidebar: người dùng, cài đặt, bật/tắt sáng tối.
 - **Khung chat:** tin của người dùng ở bên phải (bong bóng violet); tin của bot ở bên trái (avatar + tên màu nhấn + giờ). Có vạch phân cách ngày. Card rộng tối đa 640px, bo góc 12px, viền mảnh, footer nguồn chữ nhỏ màu mờ. Khi bot đang xử lý: hiện "Venus đang tìm…" kèm skeleton. Mercury chuyển tin thì hiện một dòng hệ thống nhỏ: `↪ Mercury chuyển cho @Venus`.
 - **Composer:** gõ `@` thì hiện popover chọn bot (avatar + vai trò; phím ↑↓ Enter). Enter để gửi, Shift+Enter để xuống dòng. Nút ＋ để dành cho đính kèm ảnh (giai đoạn sau). Hàng chip thao tác nhanh lấy từ `quick_actions` của bot (trong phòng riêng) hoặc gợi ý chung (trong Sảnh).
-- **Panel phải (ẩn/hiện; tự ẩn khi cửa sổ < 1280px):** Hôm nay (timeline lịch), Sắp tới 7 ngày, Chờ xử lý (bản nháp chưa xác nhận, nguồn chờ duyệt; bấm để nhảy tới card), Nguồn dữ liệu (🟢 ổn / 🟡 chậm / 🔴 lỗi). Trong phòng riêng của bot: thêm phần giới thiệu bot và các nguồn bot đó dùng.
+- **Panel phải (288px, ẩn/hiện):** cửa sổ ≥ 1240px thì là cột cố định (mặc định mở); hẹp hơn (gồm cỡ mặc định 1100px) thì nút ☰ mở panel dạng **ngăn trượt đè lên khung chat** (Esc hoặc bấm ra ngoài để đóng). Hôm nay (timeline lịch), Sắp tới 7 ngày, Chờ xử lý (bản nháp chưa xác nhận, nguồn chờ duyệt; bấm để nhảy tới card), Nguồn dữ liệu (🟢 ổn / 🟡 chậm / 🔴 lỗi). Trong phòng riêng của bot: thêm phần giới thiệu bot và các nguồn bot đó dùng.
 - **Task đã chốt:** thu gọn thành `✅ Đã chốt: <tóm tắt>`; bấm thì tải lại tin nhắn cũ từ DB (lazy).
 
 ### 5.3 Phong cách
@@ -720,3 +720,4 @@ Claude sẽ hướng dẫn và mở sẵn từng trang khi tới điểm dừng 
   - Repo chuyển public: tách dữ liệu cá nhân sang `docs/private/` và `*.local.*`, siết `check_secrets`.
   - Chuyển sang chạy tự động một mạch trên Claude Desktop (điểm dừng 🛑, `PROGRESS.md`, `DECISIONS.md`).
   - Thêm test e2e Playwright và cờ `--headless`.
+- **v0.3 (15/12/2026):** Giao diện mặc định gọn theo yêu cầu người dùng: cửa sổ 1100×700 (tối thiểu 900×600), sidebar 232px (dải icon khi < 960px), panel phải 288px — cột cố định khi ≥ 1240px, ngăn trượt khi hẹp hơn.

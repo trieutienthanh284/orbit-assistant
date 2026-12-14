@@ -69,7 +69,7 @@ function TypingFooter() {
   const bots = useStore((s) => s.bots);
   if (!typing.length) return <div className="h-4" />;
   return (
-    <div className="space-y-3 px-5 pt-1 pb-4">
+    <div className="space-y-3 px-4 pt-1 pb-4">
       {typing.map((id) => {
         const bot = bots.find((b) => b.module_id === id);
         if (!bot) return null;

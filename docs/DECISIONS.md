@@ -25,3 +25,6 @@
 | 2026-12-15 | `build_info.json` / `settings.yaml` hỏng → cảnh báo (ghi vào log sau khi logging sẵn sàng), dùng mặc định, không crash | App phải mở được kể cả khi file cấu hình phụ bị hỏng |
 | 2026-12-15 | `orbit_launcher.py` cài `sys.excepthook` + `threading.excepthook` ghi `logs/crash.log` (trong `ORBIT_HOME`, mặc định `%LOCALAPPDATA%\Orbit`) | Exe `--windowed` không có console |
 | 2026-12-15 | `scripts/check_exe.ps1`: kiểm chứng Orbit.exe với timeout 60s mỗi bước, kiểm tra `crash.log`, chỉ dừng process do script khởi động | Tự kiểm tra exe không được treo vô hạn |
+| 2026-12-15 | Giao diện mặc định gọn (spec v0.3): cửa sổ 1100×700 (tối thiểu 900×600), sidebar 232px / dải icon 68px khi < 960px, panel phải 288px — cột khi ≥ 1240px, ngăn trượt khi hẹp hơn | Người dùng yêu cầu cửa sổ mặc định nhỏ; trước đó ở < 1280px nút panel không có tác dụng |
+| 2026-12-15 | Trạng thái panel dạng cột lưu trong prefs; ngăn trượt không lưu, tự đóng khi Esc/bấm ra ngoài/đổi phòng | Ngăn trượt che khung chat nên không nên tự mở lại |
+| 2026-12-15 | Viewport mặc định của e2e = 1100×700 (đúng cỡ cửa sổ app); thêm test 1400 và 900 | Test phải phản ánh cỡ người dùng thấy |

@@ -107,7 +107,7 @@ export function Composer() {
   const placeholder = roomBot ? `Nhắn cho ${roomBot.name}…` : "Nhắn @ để gọi bot…";
 
   return (
-    <div className="shrink-0 px-5 pt-2 pb-4">
+    <div className="shrink-0 px-4 pt-1.5 pb-3">
       <div className="relative">
         {open && (
           <div

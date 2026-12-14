@@ -19,7 +19,7 @@ export default defineConfig({
   outputDir: path.join(root, ".orbit", "test-results"),
   use: {
     baseURL: `http://127.0.0.1:${port}`,
-    viewport: { width: 1400, height: 880 },
+    viewport: { width: 1100, height: 700 },
     headless: true,
     locale: "vi-VN",
     timezoneId: "Asia/Ho_Chi_Minh",

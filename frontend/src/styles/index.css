@@ -125,6 +125,20 @@ body {
   animation: pop-in 150ms ease-out;
 }
 
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.animate-slide-in {
+  animation: slide-in 180ms ease-out;
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200px 0;
@@ -142,6 +156,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-msg-in,
   .animate-pop-in,
+  .animate-slide-in,
   .skeleton {
     animation: none;
   }

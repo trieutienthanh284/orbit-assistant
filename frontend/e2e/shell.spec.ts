@@ -32,10 +32,12 @@ test("bố cục 3 cột: sidebar, khung chat, panel phải", async ({ page }) =
   }
   // Mercury không có phòng riêng
   await expect(sidebar.locator('[data-room="dm:router"]')).toHaveCount(0);
-  await expect(page.getByTestId("right-panel")).toBeVisible();
+  // cỡ mặc định 1100×700: sidebar 232px, panel phải không chiếm cột
+  await expect(page.getByTestId("right-panel")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sảnh Orbit" })).toBeVisible();
-  expect((await sidebar.boundingBox())!.width).toBe(264);
-  expect((await page.getByTestId("right-panel").boundingBox())!.width).toBe(320);
+  expect((await sidebar.boundingBox())!.width).toBe(232);
+  const composer = (await page.getByRole("textbox", { name: "Soạn tin nhắn" }).boundingBox())!;
+  expect(composer.y + composer.height).toBeLessThanOrEqual(700); // composer nằm trọn trong cửa sổ
   // avatar hành tinh SVG + badge icon
   await expect(sidebar.locator('[data-planet="saturn"] svg').first()).toBeVisible();
   await shot(page, "01-lobby-dark");
@@ -114,16 +116,45 @@ test("Đổi sáng/tối, tải lại vẫn nhớ", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("Panel phải tự ẩn khi cửa sổ < 1280px, bật/tắt được", async ({ page }) => {
+test("Cỡ mặc định: nút panel mở ngăn trượt 288px, Esc / bấm ra ngoài để đóng", async ({ page }) => {
   await open(page);
-  await expect(page.getByTestId("right-panel")).toBeVisible();
+  const panel = page.getByTestId("right-panel");
+  await expect(panel).toHaveCount(0);
   await page.getByTestId("panel-toggle").click();
-  await expect(page.getByTestId("right-panel")).toHaveCount(0);
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveAttribute("data-overlay", "1");
+  expect((await panel.boundingBox())!.width).toBe(288);
+  await shot(page, "06-overlay-1100");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
   await page.getByTestId("panel-toggle").click();
-  await expect(page.getByTestId("right-panel")).toBeVisible();
-  await page.setViewportSize({ width: 1180, height: 760 });
-  await expect(page.getByTestId("right-panel")).toHaveCount(0);
-  await shot(page, "06-narrow-1180");
+  await page.getByTestId("panel-backdrop").click({ position: { x: 20, y: 300 } });
+  await expect(panel).toHaveCount(0);
+});
+
+test("Cửa sổ rộng ≥ 1240px: panel là cột cố định, bật/tắt được", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 880 });
+  await open(page);
+  const panel = page.getByTestId("right-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveAttribute("data-overlay", "0");
+  expect((await panel.boundingBox())!.width).toBe(288);
+  await shot(page, "07-wide-1400");
+  await page.getByTestId("panel-toggle").click();
+  await expect(panel).toHaveCount(0);
+  await page.getByTestId("panel-toggle").click();
+  await expect(panel).toBeVisible();
+});
+
+test("Cửa sổ hẹp < 960px: sidebar thành dải icon, vẫn chuyển phòng được", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 600 });
+  await open(page);
+  const sidebar = page.getByRole("complementary", { name: "Thanh bên" });
+  await expect(sidebar).toHaveAttribute("data-rail", "1");
+  expect((await sidebar.boundingBox())!.width).toBe(68);
+  await sidebar.locator('[data-room="dm:cinema"]').click();
+  await expect(page.getByRole("textbox", { name: "Soạn tin nhắn" })).toHaveAttribute("placeholder", "Nhắn cho Venus…");
+  await shot(page, "08-rail-900");
 });
 
 test("300 tin: chỉ render phần đang thấy, cuộn lên tải thêm tới tin đầu tiên", async ({ page, request }) => {

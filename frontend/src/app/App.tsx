@@ -6,30 +6,31 @@ import { RightPanel } from "../components/RightPanel";
 import { Sidebar } from "../components/Sidebar";
 import { useStore } from "../lib/store";
 import { connectWs } from "../lib/ws";
-
-const PANEL_MIN_WIDTH = 1280;
-
-function useWindowWidth() {
-  const [w, setW] = useState(() => window.innerWidth);
-  useEffect(() => {
-    const on = () => setW(window.innerWidth);
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  return w;
-}
+import { useLayout } from "./layout";
 
 export function App() {
   const ready = useStore((s) => s.ready);
   const panelOpen = useStore((s) => s.panelOpen);
+  const panelOverlay = useStore((s) => s.panelOverlay);
+  const closeOverlay = useStore((s) => s.closeOverlay);
+  const activeRoomId = useStore((s) => s.activeRoomId);
   const init = useStore((s) => s.init);
   const [error, setError] = useState<string | null>(null);
-  const width = useWindowWidth();
+  const { rail, panelInline } = useLayout();
 
   useEffect(() => {
     init().catch((e: unknown) => setError(String(e)));
     connectWs();
   }, [init]);
+
+  // Ngăn trượt: đóng khi nhấn Esc, khi đổi phòng, hoặc khi cửa sổ đủ rộng để panel thành cột.
+  useEffect(() => {
+    if (!panelOverlay) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeOverlay();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [panelOverlay, closeOverlay]);
+  useEffect(() => closeOverlay(), [activeRoomId, panelInline, closeOverlay]);
 
   if (error) {
     return (
@@ -43,16 +44,24 @@ export function App() {
   }
 
   return (
-    <div className="flex h-full" data-ready={ready ? "1" : "0"}>
-      <Sidebar />
+    <div className="relative flex h-full overflow-hidden" data-ready={ready ? "1" : "0"}>
+      <Sidebar rail={rail} />
       <main className="flex min-w-0 flex-1 flex-col bg-bg">
-        <ChatHeader />
-        <div className="mx-auto flex min-h-0 w-full max-w-[900px] flex-1 flex-col">
+        <ChatHeader panelInline={panelInline} />
+        <div className="mx-auto flex min-h-0 w-full max-w-[892px] flex-1 flex-col">
           <MessageList />
           <Composer />
         </div>
       </main>
-      {panelOpen && width >= PANEL_MIN_WIDTH && <RightPanel />}
+      {panelInline && panelOpen && <RightPanel />}
+      {!panelInline && panelOverlay && (
+        <>
+          <div className="absolute inset-0 z-20 bg-black/30" onClick={closeOverlay} data-testid="panel-backdrop" />
+          <div className="animate-slide-in absolute top-0 right-0 bottom-0 z-30 shadow-[var(--shadow)]">
+            <RightPanel overlay />
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -33,6 +33,7 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
   - [x] 5. Seed 300 tin, cuộn tải thêm mượt; khởi động lại vẫn còn (e2e + pytest)
   - [x] 6. `./scripts/build.ps1` → `Orbit.exe` có icon, single-instance (`scripts/check_exe.ps1` PASS)
 - [x] Báo cáo `docs/reports/phase-0.1.md` (`ead68e6`)
+- [x] Giao diện mặc định gọn 1100×700 theo yêu cầu người dùng (spec v0.3): sidebar 232px/dải icon, panel ngăn trượt; e2e 10 ✅
 
 ## Giai đoạn 0.2 — Lõi dịch vụ
 - [ ] Module loader + `_template` + test không import chéo

@@ -52,9 +52,9 @@ def run_window(url: str, storage_dir: Path, on_closed: Callable[[], None], icon:
     window = webview.create_window(
         WINDOW_TITLE,
         url,
-        width=1400,
-        height=880,
-        min_size=(1100, 700),
+        width=1100,
+        height=700,
+        min_size=(900, 600),
         background_color="#0B0D14",
         text_select=True,
     )

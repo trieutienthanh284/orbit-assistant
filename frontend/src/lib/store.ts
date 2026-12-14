@@ -11,7 +11,8 @@ type State = {
   messages: Record<string, RoomMessages>;
   typing: Record<string, string[]>; // room → module ids đang xử lý
   prefs: Prefs;
-  panelOpen: boolean;
+  panelOpen: boolean; // panel dạng cột (cửa sổ rộng) — lưu trong prefs
+  panelOverlay: boolean; // panel dạng ngăn trượt (cửa sổ hẹp) — không lưu
   panel: PanelData | null;
   connected: boolean;
   draftInsert: { roomId: string; text: string; nonce: number } | null;
@@ -24,7 +25,8 @@ type State = {
   addOptimistic: (m: Message) => void;
   setTyping: (roomId: string, bot: string, on: boolean) => void;
   setTheme: (t: Prefs["theme"]) => void;
-  togglePanel: () => void;
+  togglePanel: (inline: boolean) => void;
+  closeOverlay: () => void;
   setConnected: (c: boolean) => void;
   insertDraft: (text: string) => void;
   botById: (id: string | null | undefined) => Bot | undefined;
@@ -45,6 +47,7 @@ export const useStore = create<State>((set, get) => ({
   typing: {},
   prefs: { theme: "dark", right_panel: true },
   panelOpen: true,
+  panelOverlay: false,
   panel: null,
   connected: false,
   draftInsert: null,
@@ -130,10 +133,18 @@ export const useStore = create<State>((set, get) => ({
     void api.setPrefs({ theme });
   },
 
-  togglePanel() {
+  togglePanel(inline) {
+    if (!inline) {
+      set((s) => ({ panelOverlay: !s.panelOverlay }));
+      return;
+    }
     const open = !get().panelOpen;
-    set((s) => ({ panelOpen: open, prefs: { ...s.prefs, right_panel: open } }));
+    set((s) => ({ panelOpen: open, panelOverlay: false, prefs: { ...s.prefs, right_panel: open } }));
     void api.setPrefs({ right_panel: open });
+  },
+
+  closeOverlay() {
+    set({ panelOverlay: false });
   },
 
   setConnected(connected) {

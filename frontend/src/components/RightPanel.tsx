@@ -1,4 +1,4 @@
-import { CalendarDays, CircleDot, Clock3, Inbox } from "lucide-react";
+import { CalendarDays, CircleDot, Clock3, Inbox, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStore } from "../lib/store";
 import { hhmm, shortDayLabel } from "../lib/time";
@@ -6,18 +6,35 @@ import { PlanetAvatar } from "./PlanetAvatar";
 
 const HEALTH = { ok: "🟢", degraded: "🟡", broken: "🔴", unknown: "⚪" } as const;
 
-export function RightPanel() {
+export const PANEL_WIDTH = 288;
+
+export function RightPanel({ overlay = false }: { overlay?: boolean }) {
   const panel = useStore((s) => s.panel);
   const room = useStore((s) => s.rooms.find((r) => r.id === s.activeRoomId));
   const bot = useStore((s) => s.botById(room?.bot_module_id));
   const today = shortDayLabel(new Date());
+  const closeOverlay = useStore((s) => s.closeOverlay);
 
   return (
-    <aside className="flex h-full w-[320px] shrink-0 flex-col overflow-y-auto border-l border-line bg-sidebar" aria-label="Panel thông tin" data-testid="right-panel">
+    <aside
+      className="flex h-full shrink-0 flex-col overflow-y-auto border-l border-line bg-sidebar"
+      style={{ width: PANEL_WIDTH }}
+      aria-label="Panel thông tin"
+      data-testid="right-panel"
+      data-overlay={overlay ? "1" : "0"}
+    >
+      {overlay && (
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-4">
+          <span className="text-[13px] font-semibold">Thông tin</span>
+          <button type="button" onClick={closeOverlay} aria-label="Đóng panel" className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-hover hover:text-fg">
+            <X size={16} />
+          </button>
+        </div>
+      )}
       {bot && (
-        <div className="border-b border-line px-4 py-4">
+        <div className="border-b border-line px-4 py-3">
           <div className="flex items-center gap-3">
-            <PlanetAvatar planet={bot.avatar} color={bot.color} icon={bot.icon} size={44} />
+            <PlanetAvatar planet={bot.avatar} color={bot.color} icon={bot.icon} size={38} />
             <div>
               <div className="font-semibold" style={{ color: bot.color }}>
                 {bot.name}
@@ -76,7 +93,7 @@ export function RightPanel() {
 
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <section className="border-b border-line px-4 py-3.5">
+    <section className="border-b border-line px-4 py-3">
       <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-faint uppercase">
         {icon}
         {title}

@@ -19,7 +19,7 @@ export const MessageItem = memo(function MessageItem({ message: m, prev }: { mes
   const showDay = !prev || !sameDay(prev.created_at, m.created_at);
   const cont = !showDay && isContinuation(m, prev);
   return (
-    <div className="px-5" data-message-id={m.id}>
+    <div className="px-4" data-message-id={m.id}>
       {showDay && <DaySeparator iso={m.created_at} />}
       {m.sender_kind === "user" ? (
         <UserMessage m={m} cont={cont} />
