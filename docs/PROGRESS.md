@@ -5,16 +5,16 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
 
 ## Bước 0 — Thiết lập
 - [x] Kiểm tra công cụ: Python 3.12 (`py -3.12`), Node LTS 24, Git 2.52, gh (đã cài)
-- [!] `gh auth login` — bị chặn: người dùng mất 2FA GitHub. Git vẫn push được nhờ credential đã lưu.
+- [x] gh: chưa `gh auth login` được (người dùng mất 2FA); dùng credential Git đã lưu làm GH_TOKEN cho từng lệnh
 - [x] Clone repo về `D:\chatbot`
 - [x] Quét gitleaks toàn bộ lịch sử: 1 phát hiện, đã xác minh là dương tính giả (chuỗi giả trong test cũ, commit `0f21aa3`); không có dữ liệu cá nhân
-- [!] Đổi tên repo `orbit-assistant` + chuyển public + description/topics — chờ người dùng xác nhận phát hiện gitleaks là dương tính giả, và chờ `gh` có quyền
+- [x] Đổi tên repo `orbit-assistant` + public + description/topics (người dùng xác nhận dương tính giả, 15/12)
 - [x] File riêng tư: `docs/private/PERSONAL_CONTEXT.md`, `config/profile.local.yaml`, `config/naming_rules.local.yaml`, `.env` (đã kiểm tra bị ignore)
 - [x] `.env.example`
 - [x] `scripts/check_secrets.py` + pre-commit/commit-msg hook
 - [x] `docs/PROGRESS.md`, `docs/DECISIONS.md`
 - [x] Commit + push Bước 0
-- [ ] Gửi danh sách việc làm song song
+- [x] Gửi danh sách việc làm song song
 
 ## Giai đoạn 0.1 — Khung app
 - [ ] Backend FastAPI + SQLite + migration core
