@@ -1,47 +1,52 @@
-# ==== BÍ MẬT — TUYỆT ĐỐI KHÔNG COMMIT ====
+# ---- Bí mật & dữ liệu cá nhân (repo PUBLIC — tuyệt đối không commit) ----
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-*.p12
-credentials*.json
-client_secret*.json
-service-account*.json
-service_account*.json
-token*.json
 secrets/
-.secrets/
+client_secret*.json
+token*.json
+config/settings.yaml
+config/*.local.yaml
+docs/private/
 
-# Cấu hình cá nhân (có thể chứa địa chỉ, ID). Chỉ commit bản *.example.yaml
-config/*.yaml
-!config/*.example.yaml
-
-# Dữ liệu chạy & log
-data/
-logs/
+# ---- Dữ liệu runtime ----
+.orbit/
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite-journal
+logs/
 *.log
 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-build/
-dist/
+# ---- Ảnh chụp trang web bên thứ ba dùng làm fixtures ----
+**/tests/fixtures/sources/
+
+# ---- Python ----
 .venv/
 venv/
+__pycache__/
+*.py[cod]
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
 htmlcov/
 
-# IDE / OS / Claude Code local
-.vscode/
-.idea/
+# ---- Node / frontend ----
+node_modules/
+frontend/dist/
+playwright-report/
+test-results/
+
+# ---- Build ----
+build/
+dist/
+*.spec.bak
+
+# ---- Hệ điều hành / IDE ----
 .DS_Store
 Thumbs.db
-.claude/settings.local.json
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
