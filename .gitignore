@@ -50,3 +50,6 @@ desktop.ini
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# ---- Sinh tự động ----
+*.egg-info/
