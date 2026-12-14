@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* Bảng màu (spec 5.3). Tối kiểu "không gian" là mặc định. */
+:root,
+[data-theme="dark"] {
+  --bg: #0b0d14;
+  --sidebar: #0e1119;
+  --surface: #171a23;
+  --surface-2: #1e2230;
+  --hover: #1b1f2b;
+  --border: #262a36;
+  --text: #e6e8ef;
+  --muted: #9aa0b4;
+  --faint: #6b7186;
+  --brand: #8b5cf6;
+  --brand-strong: #7c3aed;
+  --brand-soft: rgba(139, 92, 246, 0.16);
+  --star: rgba(255, 255, 255, 0.55);
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f7f7fb;
+  --sidebar: #eef0f6;
+  --surface: #ffffff;
+  --surface-2: #f2f3f8;
+  --hover: #e8eaf2;
+  --border: #dfe2ec;
+  --text: #1a1d29;
+  --muted: #5b6275;
+  --faint: #8a90a3;
+  --brand: #7c3aed;
+  --brand-strong: #6d28d9;
+  --brand-soft: rgba(124, 58, 237, 0.1);
+  --star: rgba(80, 70, 140, 0.18);
+  --shadow: 0 8px 30px rgba(30, 30, 60, 0.12);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Vài chấm sao rất mờ ở nền sidebar */
+.starfield {
+  background-image:
+    radial-gradient(1px 1px at 22px 38px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 140px 90px, var(--star), transparent 60%),
+    radial-gradient(1.5px 1.5px at 210px 210px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 70px 300px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 180px 420px, var(--star), transparent 60%),
+    radial-gradient(1.5px 1.5px at 40px 520px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 120px 640px, var(--star), transparent 60%);
+  background-size: 264px 700px;
+  background-repeat: repeat;
+  opacity: 0.35;
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-msg-in {
+  animation: msg-in 180ms ease-out;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-pop-in {
+  animation: pop-in 150ms ease-out;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: 200px 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--hover) 50%, var(--surface-2) 100%);
+  background-size: 400px 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-msg-in,
+  .animate-pop-in,
+  .skeleton {
+    animation: none;
+  }
+}

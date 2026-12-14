@@ -1,0 +1,62 @@
+export type Bot = {
+  module_id: string;
+  name: string;
+  handle: string;
+  role: string;
+  icon: string;
+  color: string;
+  avatar: string;
+  intro: string;
+  quick_actions: string[];
+  has_room: boolean;
+};
+
+export type Room = {
+  id: string;
+  kind: "group" | "dm";
+  name: string;
+  bot_module_id: string | null;
+  unread: number;
+};
+
+export type SourceRef = { name: string; url?: string | null; fetched_at: string };
+
+export type BlockAction = {
+  id: string;
+  label: string;
+  payload: Record<string, unknown>;
+  style: "primary" | "secondary" | "danger" | "link";
+};
+
+export type Block = {
+  id: string;
+  type: string;
+  owner_module: string;
+  data: Record<string, unknown>;
+  actions: BlockAction[];
+  meta: { sources: SourceRef[]; collapsible?: boolean; state?: string | null };
+};
+
+export type Message = {
+  id: number;
+  room_id: string;
+  sender_kind: "user" | "bot" | "system";
+  sender_module_id: string | null;
+  text: string;
+  blocks: Block[];
+  task_id: string | null;
+  client_msg_id?: string | null;
+  archived: boolean;
+  created_at: string;
+  pending?: boolean;
+};
+
+export type Prefs = { theme: "dark" | "light"; right_panel: boolean };
+
+export type PanelData = {
+  today: { id: string; start: string; title: string; color?: string }[];
+  upcoming: { id: string; start: string; title: string }[];
+  pending: { id: string; label: string; room_id: string; message_id: number }[];
+  sources: { id: string; name: string; health: "ok" | "degraded" | "broken" | "unknown" }[];
+  calendar_connected: boolean;
+};
