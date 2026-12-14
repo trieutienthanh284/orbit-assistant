@@ -17,21 +17,22 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
 - [x] Gửi danh sách việc làm song song
 
 ## Giai đoạn 0.1 — Khung app
-- [ ] Backend FastAPI + SQLite + migration core
-- [ ] Manifest cho 5 bot (trả lời giữ chỗ)
-- [ ] UI 3 cột theo mục 5 (tối/sáng, avatar hành tinh SVG, @mention)
-- [ ] Lịch sử lưu và tải lại
-- [ ] Cửa sổ pywebview, single-instance, `--headless`
-- [ ] Logo `assets/logo.svg` + `assets/orbit.ico`
-- [ ] `Orbit.exe` (PyInstaller) + shortcut Start Menu/Desktop
+- [x] Backend FastAPI + SQLite + migration core (`014a53f`)
+- [x] Manifest cho 5 bot (trả lời giữ chỗ) + `_template`
+- [x] UI 3 cột theo mục 5 (tối/sáng, avatar hành tinh SVG, @mention) (`30f2275`)
+- [x] Lịch sử lưu và tải lại (phân trang 50, virtualization)
+- [x] Cửa sổ pywebview, single-instance, `--headless`
+- [x] Logo `assets/logo.svg` + `assets/icon.svg` → `assets/orbit.ico` (16–256px)
+- [x] `Orbit.exe` (PyInstaller) + `scripts/create_shortcut.ps1` (người dùng tự chạy: Start Menu nằm trong %APPDATA%)
+- [x] Sửa crash BOM `build_info.json` + đọc utf-8-sig + `crash.log` + `scripts/check_exe.ps1`
 - Nghiệm thu:
-  - [ ] 1. `./scripts/dev.ps1` mở cửa sổ Orbit, hot reload
-  - [ ] 2. Bố cục đúng mục 5; sáng/tối nhớ sau khởi động lại
-  - [ ] 3. Thêm `modules/demo` (copy `_template`) → có phòng Demo
-  - [ ] 4. `@ven` gợi ý Venus; Venus trả lời giữ chỗ; phòng riêng không cần @
-  - [ ] 5. Seed 300 tin, cuộn tải thêm mượt; khởi động lại vẫn còn
-  - [ ] 6. `./scripts/build.ps1` → `Orbit.exe` có icon, single-instance
-- [ ] Báo cáo `docs/reports/phase-0.1.md`
+  - [x] 1. `./scripts/dev.ps1` mở cửa sổ Orbit, hot reload (cửa sổ pywebview 'Orbit' + Vite HMR; đóng cửa sổ dừng cả Vite)
+  - [x] 2. Bố cục đúng mục 5; sáng/tối nhớ sau khởi động lại (e2e + pytest)
+  - [x] 3. Thêm `modules/demo` (copy `_template`) → có phòng Demo (pytest)
+  - [x] 4. `@ven` gợi ý Venus; Venus trả lời giữ chỗ; phòng riêng không cần @ (e2e)
+  - [x] 5. Seed 300 tin, cuộn tải thêm mượt; khởi động lại vẫn còn (e2e + pytest)
+  - [x] 6. `./scripts/build.ps1` → `Orbit.exe` có icon, single-instance (`scripts/check_exe.ps1` PASS)
+- [x] Báo cáo `docs/reports/phase-0.1.md`
 
 ## Giai đoạn 0.2 — Lõi dịch vụ
 - [ ] Module loader + `_template` + test không import chéo

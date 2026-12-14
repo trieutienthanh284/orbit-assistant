@@ -59,6 +59,10 @@ def main(argv: list[str] | None = None) -> int:
     _setup_logging(settings.paths.logs_dir, args.verbose)
     log = logging.getLogger("orbit")
     log.info("ORBIT_HOME=%s", settings.paths.home)
+    from orbit.config import STARTUP_WARNINGS
+
+    for msg in STARTUP_WARNINGS:
+        log.warning(msg)
 
     from orbit.app import create_app
 

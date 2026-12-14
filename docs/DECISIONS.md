@@ -8,3 +8,20 @@
 | 2026-12-15 | Hook gọi `.venv/Scripts/python.exe` nếu có, không thì `py -3` | Hook chạy trong sh của Git for Windows, không phụ thuộc PATH |
 | 2026-12-15 | Email commit của repo đặt là noreply GitHub (cấu hình local); `check_secrets` kiểm tra cả tên/email tác giả | Git global dùng email cá nhân, sẽ lộ trong lịch sử repo public |
 | 2026-12-15 | Lệnh `gh` chạy với `GH_TOKEN` lấy từ credential Git đã lưu (không in, không lưu ra file) | Người dùng mất 2FA nên chưa `gh auth login` được |
+| 2026-12-15 | Saturn dùng icon `calendar-clock`, màu `#EAB308` theo bảng mục 3 (bỏ `hourglass`/`#0EA5E9` ở ví dụ manifest mục 4.3) | Bảng bot mục 3 là định nghĩa chính; ví dụ 4.3 chỉ minh hoạ cấu trúc |
+| 2026-12-15 | Manifest được bỏ trống `id`, `bot.name`, `bot.handle` → lấy theo tên thư mục; `_template` để trống các trường này | Nghiệm thu 0.1 #3: copy `_template` → `demo` là có phòng Demo, không sửa gì khác |
+| 2026-12-15 | Module nạp động thành package `orbit_modules.<id>` (importlib), thư mục `_*` bị bỏ qua; module lỗi chỉ ghi log, không làm sập app | Module là plugin; cho phép import tương đối bên trong module |
+| 2026-12-15 | `messages.id` là INTEGER tự tăng; phân trang `before=<id>` | Phân trang ổn định, đơn giản cho virtualization |
+| 2026-12-15 | Prefs giao diện (`theme`, `right_panel`) lưu trong bảng `profile` khoá `ui.*`, qua `GET/PUT /api/prefs` | Nhớ sáng/tối sau khởi động lại, không phụ thuộc localStorage của WebView2 |
+| 2026-12-15 | Mercury giai đoạn 0.1: @mention → bot; không @ trong Sảnh → bot vừa trả lời trong 10 phút; còn lại → card `bot_chips` (type nội bộ thêm vào schema) | Phân loại từ khoá/Gemini thuộc giai đoạn 0.2 |
+| 2026-12-15 | Ô "Tìm…" ở sidebar 0.1 lọc phòng/bot theo tên và vai trò (không dấu); tìm trong tin nhắn để sau | Chưa có chỉ mục tìm kiếm tin nhắn; tránh truy vấn LIKE chậm trên lịch sử lớn |
+| 2026-12-15 | Dev: backend cố định cổng 8765, Vite 5173 proxy `/api` + `/ws`; bản build/headless dùng cổng ngẫu nhiên trừ khi có `--port` | Vite cần biết cổng backend |
+| 2026-12-15 | Endpoint `POST /api/dev/seed` chỉ bật khi `ORBIT_DEV_API=1` | Seed 300 tin cho nghiệm thu cuộn; không có trong bản dùng thật |
+| 2026-12-15 | Tailwind v4 + component tự viết (chưa dùng shadcn/ui CLI) | 0.1 chỉ cần vài thành phần; tránh phụ thuộc CLI sinh code. Có thể thêm Radix khi cần dropdown/dialog ở 0.2 |
+| 2026-12-15 | Icon app riêng `assets/icon.svg` (nét đậm, vành tím lavender, vệ tinh vàng) → `orbit.ico` 16–256px bằng Chromium (Playwright) + Pillow | Bản logo mảnh chìm ở cỡ 16px và trên taskbar sáng |
+| 2026-12-15 | Vitest 3 (thay vì 2) | Vitest 2 kéo Vite 5 riêng, xung đột kiểu với Vite 6 |
+| 2026-12-15 | Script `.ps1` ghi file văn bản bằng `[System.IO.File]::WriteAllText(..., UTF8Encoding($false))` (không BOM); bản thân file `.ps1` giữ BOM | `Set-Content -Encoding utf8` của PowerShell 5.1 thêm BOM làm `json.loads` lỗi (Orbit.exe crash lúc khởi động); PowerShell 5.1 cần BOM để đọc đúng tiếng Việt trong script |
+| 2026-12-15 | Python đọc mọi file người dùng/script tạo bằng `utf-8-sig` (`build_info.json`, `settings*.yaml`, `*.local.yaml`, manifest, migration, `.env`, `PERSONAL_CONTEXT.md`) | `.env` có BOM làm biến đầu tiên thành `﻿GEMINI_API_KEY` mà không báo lỗi |
+| 2026-12-15 | `build_info.json` / `settings.yaml` hỏng → cảnh báo (ghi vào log sau khi logging sẵn sàng), dùng mặc định, không crash | App phải mở được kể cả khi file cấu hình phụ bị hỏng |
+| 2026-12-15 | `orbit_launcher.py` cài `sys.excepthook` + `threading.excepthook` ghi `logs/crash.log` (trong `ORBIT_HOME`, mặc định `%LOCALAPPDATA%\Orbit`) | Exe `--windowed` không có console |
+| 2026-12-15 | `scripts/check_exe.ps1`: kiểm chứng Orbit.exe với timeout 60s mỗi bước, kiểm tra `crash.log`, chỉ dừng process do script khởi động | Tự kiểm tra exe không được treo vô hạn |

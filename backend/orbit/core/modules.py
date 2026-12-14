@@ -114,7 +114,7 @@ class LoadedModule:
 
 
 def read_manifest(path: Path) -> Manifest:
-    data = yaml.safe_load((path / "manifest.yaml").read_text(encoding="utf-8")) or {}
+    data = yaml.safe_load((path / "manifest.yaml").read_text(encoding="utf-8-sig")) or {}
     # id / name / handle bỏ trống → lấy theo tên thư mục (module mới copy từ _template chạy ngay)
     data.setdefault("id", path.name)
     bot = data.setdefault("bot", {})

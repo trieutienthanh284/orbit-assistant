@@ -81,7 +81,7 @@ class Database:
             m = _MIGRATION_RE.match(file.name)
             if not m or m.group(1) in done:
                 continue
-            script = file.read_text(encoding="utf-8")
+            script = file.read_text(encoding="utf-8-sig")
             statements = [s.strip() for s in _strip_comments(script).split(";") if s.strip()]
             async with self.engine.begin() as conn:
                 for stmt in statements:

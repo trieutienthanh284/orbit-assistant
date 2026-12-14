@@ -82,7 +82,7 @@ def load_forbidden_strings(path: Path = PERSONAL_CONTEXT) -> list[str]:
         return []
     items: list[str] = []
     in_section = False
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
         stripped = line.strip()
         if stripped.startswith("#"):
             in_section = FORBIDDEN_SECTION in normalize(stripped.lstrip("#").strip()) or (
@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         print("⚠ Không đọc được 'Chuỗi cấm commit' từ docs/private/PERSONAL_CONTEXT.md — chỉ quét key/token và file cấm.")
 
     if args.commit_msg:
-        text = Path(args.commit_msg).read_text(encoding="utf-8", errors="replace")
+        text = Path(args.commit_msg).read_text(encoding="utf-8-sig", errors="replace")
         findings = scan_text("commit message", text, forbidden)
     elif args.all:
         files = tracked_files()

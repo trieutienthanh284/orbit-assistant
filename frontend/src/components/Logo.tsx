@@ -9,10 +9,10 @@ export function LogoMark({ size = 28 }: { size?: number }) {
           <stop offset="100%" stopColor="#5B21B6" />
         </linearGradient>
       </defs>
-      <ellipse cx="32" cy="32" rx="29" ry="11" fill="none" stroke="#A78BFA" strokeOpacity="0.45" strokeWidth="3" transform="rotate(-28 32 32)" />
+      <ellipse cx="32" cy="32" rx="29" ry="11" fill="none" stroke="#7C3AED" strokeOpacity="0.5" strokeWidth="3" transform="rotate(-28 32 32)" />
       <circle cx="32" cy="32" r="16" fill="url(#orbit-logo-planet)" />
-      <path d="M6.4 45.6 A29 11 -28 0 0 57.6 18.4" fill="none" stroke="#DDD6FE" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="53" cy="15.6" r="4.5" fill="#F5F3FF" />
+      <path d="M6.4 45.6 A29 11 -28 0 0 57.6 18.4" fill="none" stroke="#A78BFA" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="53" cy="15.6" r="4.5" fill="#FCD34D" />
     </svg>
   );
 }
