@@ -1,0 +1,22 @@
+id: system
+version: 0.1.0
+enabled: true
+order: 40
+bot:
+  name: Terra
+  handle: terra
+  role: Hệ thống
+  icon: house
+  color: '#3B82F6'
+  avatar: terra
+  intro: 'Mình lo việc trong nhà: hồ sơ, cấu hình, duyệt nguồn và tình trạng hệ thống.'
+  quick_actions:
+  - Kiểm tra hệ thống
+  - Nguồn dữ liệu
+  - Token tháng này
+  has_room: true
+capabilities_provided: []
+capabilities_required: []
+sources: []
+intents_hint:
+- hồ sơ, địa chỉ nhà, cấu hình, nguồn, token, hệ thống

@@ -1,0 +1,22 @@
+id: schedule
+version: 0.1.0
+enabled: true
+order: 10
+bot:
+  name: Saturn
+  handle: saturn
+  role: Lịch trình
+  icon: calendar-clock
+  color: '#EAB308'
+  avatar: saturn
+  intro: 'Mình lo lịch của bạn: xem lịch, thêm sự kiện, tìm giờ trống.'
+  quick_actions:
+  - Lịch hôm nay
+  - Lịch tuần này
+  - Tìm giờ trống
+  has_room: true
+capabilities_provided: []
+capabilities_required: []
+sources: []
+intents_hint:
+- xem lịch, thêm lịch, nhắc, hẹn, giờ trống, xếp lịch

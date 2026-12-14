@@ -1,0 +1,18 @@
+# Khung module mẫu. Thêm module mới: copy cả thư mục này thành backend/modules/<id>/ là chạy.
+# id, bot.name, bot.handle bỏ trống thì lấy theo tên thư mục (vd: demo → Demo, @demo).
+# Muốn đặt tên persona riêng thì điền vào. Không cần sửa code nào khác.
+version: 0.1.0
+enabled: true
+order: 100
+bot:
+  role: Bot mẫu
+  icon: sparkles
+  color: "#A78BFA"
+  avatar: generic
+  intro: "Mình là bot mẫu, vừa được thêm từ _template."
+  quick_actions: ["Xin chào"]
+  has_room: true
+capabilities_provided: []
+capabilities_required: []
+sources: []
+intents_hint: []

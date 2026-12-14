@@ -1,0 +1,22 @@
+id: room
+version: 0.1.0
+enabled: true
+order: 30
+bot:
+  name: Jupiter
+  handle: jupiter
+  role: Tìm phòng nghỉ
+  icon: bed-double
+  color: '#F97316'
+  avatar: jupiter
+  intro: Mình tìm homestay, khách sạn theo giá, đánh giá và khoảng cách.
+  quick_actions:
+  - Phòng quanh đây
+  - Homestay cuối tuần
+  - Khách sạn dưới 500k
+  has_room: true
+capabilities_provided: []
+capabilities_required: []
+sources: []
+intents_hint:
+- phòng, khách sạn, homestay, nhà nghỉ, đặt phòng, du lịch

@@ -1,0 +1,22 @@
+id: cinema
+version: 0.1.0
+enabled: true
+order: 20
+bot:
+  name: Venus
+  handle: venus
+  role: Suất chiếu phim
+  icon: clapperboard
+  color: '#F472B6'
+  avatar: venus
+  intro: Mình tra suất chiếu phim theo khung giờ và vị trí của bạn.
+  quick_actions:
+  - Phim tối nay
+  - Rạp gần tôi
+  - Phim cuối tuần
+  has_room: true
+capabilities_provided: []
+capabilities_required: []
+sources: []
+intents_hint:
+- phim, rạp, suất chiếu, xem phim, vé

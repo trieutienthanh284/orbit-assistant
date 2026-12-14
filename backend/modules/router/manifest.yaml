@@ -1,0 +1,19 @@
+id: router
+version: 0.1.0
+enabled: true
+order: 0
+bot:
+  name: Mercury
+  handle: mercury
+  role: Điều phối
+  icon: send
+  color: '#94A3B8'
+  avatar: mercury
+  intro: Mình chuyển tin nhắn không có @ tới đúng bot.
+  quick_actions: []
+  has_room: false
+capabilities_provided: []
+capabilities_required: []
+sources: []
+intents_hint:
+- điều phối, hỏi chung, không rõ bot nào

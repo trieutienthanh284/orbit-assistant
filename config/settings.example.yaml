@@ -1,0 +1,18 @@
+# Cấu hình mẫu (commit). Sao chép thành config/settings.yaml để ghi đè (không commit).
+llm:
+  models:
+    fast: gemini-2.5-flash-lite   # sẽ chốt theo models.list ở giai đoạn 0.2
+    smart: gemini-2.5-flash
+  max_context_messages: 10
+
+ui:
+  theme: dark            # dark | light (người dùng đổi trong app, lưu vào DB)
+
+conversation:
+  page_size: 50
+  followup_minutes: 10   # tin không @ trong Sảnh coi là trả lời tiếp bot vừa nói chuyện
+  task_idle_hours: 2
+
+sources:
+  rate_limit_seconds: 2
+  timeout_seconds: 15
