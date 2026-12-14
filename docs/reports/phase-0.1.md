@@ -70,4 +70,4 @@ cd ..\frontend; npm test; npm run e2e
 - Điền `GEMINI_API_KEY`, `ORS_API_KEY`, `NOMINATIM_EMAIL` vào `D:\chatbot\.env` (cần cho 0.2).
 - Khôi phục 2FA GitHub sớm.
 
-## Commit: <hash> · Repo: https://github.com/trieutienthanh284/orbit-assistant
+## Commit: ead68e6 · Repo: https://github.com/trieutienthanh284/orbit-assistant

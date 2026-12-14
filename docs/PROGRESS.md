@@ -32,7 +32,7 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
   - [x] 4. `@ven` gợi ý Venus; Venus trả lời giữ chỗ; phòng riêng không cần @ (e2e)
   - [x] 5. Seed 300 tin, cuộn tải thêm mượt; khởi động lại vẫn còn (e2e + pytest)
   - [x] 6. `./scripts/build.ps1` → `Orbit.exe` có icon, single-instance (`scripts/check_exe.ps1` PASS)
-- [x] Báo cáo `docs/reports/phase-0.1.md`
+- [x] Báo cáo `docs/reports/phase-0.1.md` (`ead68e6`)
 
 ## Giai đoạn 0.2 — Lõi dịch vụ
 - [ ] Module loader + `_template` + test không import chéo
