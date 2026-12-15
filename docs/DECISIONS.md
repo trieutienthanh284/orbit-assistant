@@ -45,3 +45,4 @@
 | 2026-12-15 | Nút có `payload.url` (style link / `open_url`) mở link ngoài ngay trên client, không gọi server | "Mở trang" không cần backend |
 | 2026-12-15 | `showtime_list`: nút 📅 mỗi dòng gửi action `add_to_calendar` kèm `item_index`; `slot_options`: bấm phương án gửi `choose` kèm `option_id`; `event_draft`: nút primary gửi kèm `fields` đã sửa | Card dùng chung giao thức `card_action`, module không viết UI |
 | 2026-12-15 | `room_table` sắp xếp/phân trang phía client; thứ tự gốc do module tính | Không cần gọi lại server khi đổi cách xem |
+| 2026-12-15 | Người dùng đồng ý tạo lịch phụ "Orbit Test". Saturn tạo bằng OAuth của chính Orbit (`calendars.insert`) ngay sau lần đăng nhập đầu, lưu `calendar_id` vào profile; kiểm tra ghi lịch thật chỉ dùng lịch này. Test tự động vẫn dùng mock | Cần token OAuth của Orbit (chưa có `google_client_secret.json`); connector Calendar của Claude không có thao tác tạo lịch và không phải tài khoản của app |

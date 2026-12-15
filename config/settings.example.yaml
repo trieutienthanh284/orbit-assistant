@@ -16,3 +16,6 @@ conversation:
 sources:
   rate_limit_seconds: 2
   timeout_seconds: 15
+
+schedule:
+  test_calendar_name: Orbit Test   # lịch phụ cho kiểm tra ghi lịch thật (tạo sau lần đăng nhập đầu)
