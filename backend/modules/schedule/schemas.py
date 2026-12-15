@@ -50,6 +50,8 @@ class CreateDraftIn(BaseModel):
     start: str
     end: str
     location: str | None = None
+    lat: float | None = None  # tọa độ địa điểm (nếu module gọi đã biết) → khỏi geocode lại
+    lon: float | None = None
     source_link: str | None = None
     description: str | None = None
     task_id: str | None = None

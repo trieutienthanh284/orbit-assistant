@@ -16,7 +16,15 @@ bot:
   - Phim cuối tuần
   has_room: true
 capabilities_provided: []
-capabilities_required: []
-sources: []
+capabilities_required:
+- geo.geocode
+- schedule.create_event_draft
+sources:
+- id: moveek
+  name: Moveek
+  base_url: https://moveek.com
+- id: momo
+  name: MoMo Cinema
+  base_url: https://www.momo.vn
 intents_hint:
 - phim, rạp, rạp chiếu, suất chiếu, xem phim, vé phim, chiếu phim

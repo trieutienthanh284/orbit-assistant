@@ -63,13 +63,13 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
 - [ ] Báo cáo `docs/reports/phase-1.md`
 
 ## Giai đoạn 2 — Venus
-- [ ] 1. Khảo sát `docs/sources/moveek.md`, `momo.md`
-- [ ] 2. Adapter Moveek + test parser (fixtures không commit)
-- [ ] 3. `cin_cinemas` geocode + cache 30 ngày
-- [ ] 4. F7 đầy đủ
-- [ ] 5. Adapter dự phòng MoMo
-- [ ] 6. [📅 Thêm vào lịch] → bản nháp Saturn (F9)
-- [ ] Báo cáo `docs/reports/phase-2.md`
+- [x] 1. Khảo sát `docs/sources/moveek.md`, `momo.md` (robots, endpoint, cấu trúc `data-*`; trang `/phim/` trả 406 cho User-Agent của app → dùng trang khu vực + trang rạp)
+- [x] 2. Adapter Moveek (`modules/cinema/sources/moveek.py`) + test parser trên fixtures local (không commit, tự bỏ qua khi thiếu) + Moveek giả cho test luồng
+- [x] 3. `cin_cinemas`: tọa độ từ trang khu vực, địa chỉ từ JSON-LD trang rạp, cache 30 ngày (không cần geocode)
+- [x] 4. F7 đầy đủ: khung giờ, "quanh tôi" 2,5 km, điểm gốc từ câu/nhà, sắp giờ → khoảng cách, giá vé, giờ kết thúc, footer nguồn, "Xem thêm suất"; đã thử với dữ liệu thật
+- [~] 5. Dự phòng MoMo: adapter có, nhưng lịch chiếu MoMo cần vượt bot-guard → báo `blocked`, Terra hiện lỗi, Venus nói rõ; không vượt chặn
+- [x] 6. [📅 Thêm vào lịch] → `schedule.create_event_draft` → bản nháp Saturn có đi/về (F9)
+- [x] Báo cáo `docs/reports/phase-2.md`
 
 ## Giai đoạn 3 — Jupiter
 - [ ] 1. Khảo sát Google Hotels, Agoda, Booking

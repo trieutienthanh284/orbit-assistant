@@ -91,6 +91,7 @@ async def test_prompt_contains_only_open_task(tmp_path: Path) -> None:
 
 def test_closing_task_collapses_to_summary_chip(home: Path, modules_dir: Path) -> None:
     with make_client(home) as c:
+        c.post("/api/sources/moveek/approve")  # tránh card duyệt nguồn chen vào task
         c.post("/api/rooms/dm:cinema/messages", json={"text": "tìm phim hoạt hình"})
         c.post("/api/rooms/dm:cinema/messages", json={"text": "suất sáng thôi"})
         before = messages(c, "dm:cinema")

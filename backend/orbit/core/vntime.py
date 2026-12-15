@@ -1,4 +1,4 @@
-"""Hiểu ngày/giờ tiếng Việt bằng luật (không cần LLM): khoảng xem lịch, giờ bắt đầu/kết thúc, thời lượng, địa điểm.
+"""Hiểu ngày/giờ tiếng Việt bằng luật (không cần LLM) — dùng chung cho các bot (Saturn, Venus, Jupiter).
 
 Dùng cho F4 (xem lịch) và làm phương án dự phòng cho F5/F6 khi không có Gemini.
 """

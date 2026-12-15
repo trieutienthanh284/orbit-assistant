@@ -10,7 +10,9 @@ const home = path.join(root, ".orbit", "e2e-home");
 // Mỗi lần chạy e2e dùng DB sạch. Chỉ xoá ở tiến trình chính (worker cũng nạp file này khi server đang chạy).
 if (!process.env.TEST_WORKER_INDEX) fs.rmSync(home, { recursive: true, force: true });
 const e2eConfig = path.join(root, ".orbit", "e2e-config");
-fs.mkdirSync(e2eConfig, { recursive: true });
+fs.mkdirSync(path.join(e2eConfig, "config"), { recursive: true });
+// Venus đụng nguồn chưa duyệt → chỉ chờ duyệt 1 giây rồi báo (e2e không bao giờ gọi trang thật).
+fs.writeFileSync(path.join(e2eConfig, "config", "settings.yaml"), "sources:\n  approval_timeout_seconds: 1\n");
 
 export default defineConfig({
   testDir: "./e2e",

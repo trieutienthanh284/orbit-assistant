@@ -16,6 +16,7 @@ from typing import Any
 from orbit.core.blocks import Action, Block, notice_block, text_block
 from orbit.core.modules import BotModule, CardAction, IncomingMessage, ModuleContext, TurnContext
 from orbit.core.text import fold
+from orbit.core.vntime import DOW_NAMES, find_times, fold_keep, parse_event, parse_range
 
 from .gcal import LOCAL_TZ, Calendar, Event, day_bounds, event_body, iso
 from .naming import Naming, color_hex, load_rules, split_emoji
@@ -30,7 +31,6 @@ from .schemas import (
     PlanExtract,
 )
 from .slots import ceil_to, free_windows, open_intervals, parse_opening_hours, pick_options
-from .timeparse import DOW_NAMES, find_times, fold_keep, parse_event, parse_range
 
 UNDO_MINUTES = 10
 DEFAULT_DURATION = 60
@@ -279,7 +279,8 @@ class Bot(BotModule):
         events = [main]
         travel_note = None
         if p.location:
-            legs = await self._travel_legs(p.location, start, end, back=p.category != "stay")
+            dest = (p.lat, p.lon) if p.lat is not None and p.lon is not None else None
+            legs = await self._travel_legs(p.location, start, end, back=p.category != "stay", dest=dest)
             if legs:
                 go, back, rough = legs
                 place = _short_place(p.location)
@@ -317,7 +318,7 @@ class Bot(BotModule):
             if state.get("stage") == "need_time":
                 return await self._continue_need_time(raw, state, turn)
             if state.get("stage") == "plan_need":
-                from .timeparse import find_duration
+                from orbit.core.vntime import find_duration
 
                 partial = dict(state.get("partial") or {})
                 minutes, _ = find_duration(fold_keep(raw))
@@ -781,16 +782,23 @@ class Bot(BotModule):
         return int(r["minutes"])
 
     async def _travel_legs(
-        self, location: str, start: datetime, end: datetime, *, back: bool
+        self,
+        location: str,
+        start: datetime,
+        end: datetime,
+        *,
+        back: bool,
+        dest: tuple[float, float] | None = None,
     ) -> tuple[int, int, bool] | None:
         prefs = await self._prefs()
         if prefs["home"] is None:
             return None
         try:
-            res = await self.ctx.bus.request("geo.geocode", {"query": location})
-            if not res:
-                return None
-            dest = (res[0]["lat"], res[0]["lon"])
+            if dest is None:
+                res = await self.ctx.bus.request("geo.geocode", {"query": location})
+                if not res:
+                    return None
+                dest = (res[0]["lat"], res[0]["lon"])
             r1 = await self.ctx.bus.request(
                 "geo.route",
                 {

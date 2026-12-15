@@ -37,11 +37,13 @@ def test_mention_routes_to_bot_in_lobby(client: TestClient) -> None:
             {"type": "send_message", "data": {"room_id": "lobby", "text": "@Venus tối nay có phim gì"}}
         )
         events = _collect(
-            ws, until=lambda e: e["type"] == "message_created" and e["data"]["sender_kind"] == "bot"
+            ws,
+            until=lambda e: e["type"] == "message_created" and e["data"]["sender_module_id"] == "cinema",
         )
     bot_msg = events[-1]["data"]
-    assert bot_msg["sender_module_id"] == "cinema"
-    assert bot_msg["blocks"][0]["type"] == "text"
+    assert bot_msg["sender_kind"] == "bot"
+    # không có mạng/nguồn chưa duyệt trong test → Venus báo lỗi nguồn, nhưng tin vẫn được định tuyến đúng
+    assert bot_msg["blocks"][0]["type"] in ("text", "notice", "showtime_list")
     assert any(e["type"] == "bot_typing" for e in events)
 
 

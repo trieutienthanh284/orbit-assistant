@@ -21,3 +21,8 @@ modules:
   schedule:
     test_calendar_name: Orbit Test   # lịch phụ để thử ghi lịch thật (tạo sau lần đăng nhập đầu)
     create_test_calendar: true
+  cinema:
+    area: Hà Nội                 # khu vực mặc định khi tra suất chiếu
+    near_me_radius_km: 2.5       # "quanh tôi / gần đây"
+    max_cinemas: 8               # số rạp gần nhất đọc mỗi lần tra (giữ rate limit nguồn)
+    sources: [moveek, momo]      # thứ tự nguồn; momo hiện bị chặn bot (docs/sources/momo.md)

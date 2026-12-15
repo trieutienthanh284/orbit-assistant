@@ -43,7 +43,7 @@ test("bố cục 3 cột: sidebar, khung chat, panel phải", async ({ page }) =
   await shot(page, "01-lobby-dark");
 });
 
-test("Sảnh: gõ @ven gợi ý Venus, gửi thì Venus trả lời giữ chỗ", async ({ page }) => {
+test("Sảnh: gõ @ven gợi ý Venus, gửi thì Terra xin duyệt nguồn và Venus trả lời", async ({ page }) => {
   await open(page);
   const box = page.getByRole("textbox", { name: "Soạn tin nhắn" });
   await box.click();
@@ -81,9 +81,14 @@ test("Sảnh: tin không @ trong 10 phút sau khi Venus trả lời → coi là 
   await open(page);
   // Sau test trước Venus vừa trả lời trong 10 phút → tin không @ được coi là trả lời tiếp Venus (F1).
   const box = page.getByRole("textbox", { name: "Soạn tin nhắn" });
+  const venus = page.locator('[data-testid="bot-message"][data-bot="cinema"]');
+  await expect(venus.first()).toBeVisible();
+  const before = await venus.count();
+  const routed = await page.getByTestId("system-line").count();
   await box.fill("thế còn suất muộn hơn?");
   await page.keyboard.press("Enter");
-  await expect(page.locator('[data-testid="bot-message"][data-bot="cinema"]').last()).toContainText("suất muộn hơn");
+  await expect(venus).toHaveCount(before + 1);
+  await expect(page.getByTestId("system-line")).toHaveCount(routed); // đi thẳng tới Venus, không qua Mercury
 });
 
 test("Sảnh: 'ok cảm ơn' chốt task thành chip; câu không @ được Mercury chuyển cho Venus", async ({ page }) => {
@@ -101,7 +106,7 @@ test("Sảnh: 'ok cảm ơn' chốt task thành chip; câu không @ được Mer
   await box.fill("tối nay có phim gì hay không");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("system-line").last()).toHaveText("↪ Mercury chuyển cho @Venus");
-  await expect(page.locator('[data-testid="bot-message"][data-bot="cinema"]').last()).toContainText("tối nay có phim gì hay không");
+  await expect(page.locator('[data-testid="bot-message"][data-bot="cinema"]').last()).toContainText("duyệt");
   await shot(page, "09-routing-and-summary");
 });
 
@@ -134,6 +139,10 @@ test("/#/cards: mẫu đủ mọi type card, không có card tạm", async ({ pa
   await expect(gallery.locator('[data-sample="event_list"]')).toContainText("Ngày lễ");
   await expect(gallery.getByTestId("draft-events").locator("li")).toHaveCount(3);
   await expect(gallery.getByRole("combobox", { name: "Nhóm sự kiện" })).toBeVisible();
+  const shows = gallery.locator('[data-sample="showtime_list"]');
+  await expect(shows).toContainText("1 Phố Giả, Hà Nội");
+  await expect(shows.getByTestId("showtime-range")).toHaveText("Suất 1–2 / 14");
+  await shows.screenshot({ path: path.join(SHOTS, "15-card-showtimes.png") });
   await gallery.locator('[data-sample="event_list"]').screenshot({ path: path.join(SHOTS, "13-card-event-list.png") });
   await gallery.getByTestId("draft-events").locator("..").screenshot({ path: path.join(SHOTS, "14-card-plan-draft.png") });
   // room_table: phân trang + sắp xếp phía client

@@ -55,9 +55,13 @@ def gemini(module_id: str | None, confidence: float):
 # ---------------- Mercury ----------------
 def test_lobby_keyword_routes_to_venus_with_routing_line(home: Path, modules_dir: Path) -> None:
     with make_client(home) as c:
+        c.post("/api/sources/moveek/approve")  # tránh card duyệt nguồn chen vào giữa
         c.post("/api/rooms/lobby/messages", json={"text": "tối nay có phim gì hay"})
         msgs = messages(c, "lobby")
-        assert msgs[-2]["sender_kind"] == "system" and msgs[-2]["text"] == "↪ Mercury chuyển cho @Venus"
+        i = next(k for k, m in enumerate(msgs) if m["text"] == "↪ Mercury chuyển cho @Venus")
+        assert msgs[i]["sender_kind"] == "system"
+        # sau dòng định tuyến: Venus trả lời (có thể kèm thông báo nguồn của Terra vì test không có mạng)
+        assert {m["sender_module_id"] for m in msgs[i + 1 :]} <= {"cinema", "system"}
         assert msgs[-1]["sender_module_id"] == "cinema"
 
 

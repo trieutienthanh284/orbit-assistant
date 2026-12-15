@@ -60,6 +60,7 @@ def _parse(v: dict[str, Any]) -> datetime:
 
 class FakeGoogle:
     def __init__(self) -> None:
+        self.others: dict[str, Any] = {}  # host → handler (vd Moveek giả)
         self.access = "ya-fake-access-1"
         self.revoked = False
         self.refreshes = 0
@@ -105,6 +106,8 @@ class FakeGoogle:
     def handle(self, req: httpx.Request) -> httpx.Response:
         self.requests.append(req)
         host = req.url.host
+        if host in self.others:
+            return self.others[host](req)
         if host == "oauth2.googleapis.com":
             if self.revoked:
                 return httpx.Response(

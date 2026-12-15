@@ -74,9 +74,9 @@ export const SAMPLE_BLOCKS: Block[] = [
     html_link: "https://calendar.google.com", calendar: "Lịch chính",
   }, { actions: [act("undo", "Hoàn tác")] }),
   b("showtime_list", "cinema", {
-    title: "Phim Giả", subtitle: "tối nay, sau 19:00",
+    title: "Phim Giả", subtitle: "hôm nay · 19:00–23:59 · gần nhà nhất", total: 14, offset: 0,
     items: [
-      { movie: "Phim Giả", start: "2026-12-15T19:30:00+07:00", end: "2026-12-15T21:40:00+07:00", format: "2D", language: "PĐ", price_vnd: 90000, cinema: "Rạp Giả Trung Tâm", distance_km: 2.1, seats_left: 40 },
+      { movie: "Phim Giả", start: "2026-12-15T19:30:00+07:00", end: "2026-12-15T21:40:00+07:00", format: "2D", language: "PĐ", price_vnd: 90000, cinema: "Rạp Giả Trung Tâm", address: "1 Phố Giả, Hà Nội", age_rating: "T13", distance_km: 2.1, seats_left: 40 },
       { movie: "Phim Giả", start: "2026-12-15T20:15:00+07:00", end: "2026-12-15T22:28:00+07:00", format: "IMAX", language: "PĐ", price_vnd: 160000, cinema: "Rạp Giả Phía Tây", distance_km: 4.8, booking_url: "https://example.com" },
     ],
   }, { actions: [act("add_to_calendar", "📅 Thêm vào lịch", "primary"), act("more", "Xem thêm suất")], meta: { sources: src("Nguồn Phim Giả") } }),

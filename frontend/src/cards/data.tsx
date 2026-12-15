@@ -12,6 +12,8 @@ export type Showtime = {
   language?: string;
   price_vnd?: number;
   cinema: string;
+  address?: string | null;
+  age_rating?: string | null;
   distance_km?: number;
   seats_left?: number;
   booking_url?: string;
@@ -22,17 +24,25 @@ export function ShowtimeListCard({ block, accent, messageId }: CardProps) {
   const items = (block.data.items as Showtime[]) ?? [];
   const addAction = block.actions.find((a) => a.id === "add_to_calendar");
   const { run } = useCardAction(block, messageId);
+  const offset = Number(block.data.offset ?? 0);
+  const total = typeof block.data.total === "number" ? block.data.total : undefined;
   return (
     <CardShell accent={accent} block={block}>
       <CardTitle>
         {String(block.data.title ?? "Suất chiếu")}
         {typeof block.data.subtitle === "string" && <span className="ml-1.5 font-normal text-faint">{block.data.subtitle}</span>}
       </CardTitle>
+      {typeof block.data.note === "string" && <div className="mb-1 text-[12px] text-muted">{block.data.note}</div>}
       {items.length === 0 && <div className="text-[13px] text-muted">Không tìm thấy suất phù hợp.</div>}
+      {total != null && total > items.length && (
+        <div className="text-[12px] text-faint" data-testid="showtime-range">
+          Suất {offset + 1}–{offset + items.length} / {total}
+        </div>
+      )}
       <ul className="divide-y divide-line/60">
         {items.map((s, i) => (
           <li key={i} className="flex items-center gap-2.5 py-1.5" data-row={i}>
-            <span className="w-5 shrink-0 text-right text-[12px] text-faint tabular-nums">{i + 1}</span>
+            <span className="w-5 shrink-0 text-right text-[12px] text-faint tabular-nums">{offset + i + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">
                 <span className="tabular-nums">
@@ -41,13 +51,18 @@ export function ShowtimeListCard({ block, accent, messageId }: CardProps) {
                 </span>
                 {" · "}
                 {s.movie}
+                {s.age_rating && <span className="ml-1 rounded border border-line px-1 text-[10px] font-normal text-faint">{s.age_rating}</span>}
               </span>
               <span className="flex flex-wrap gap-x-2 text-[12px] text-faint">
                 {[s.format, s.language].filter(Boolean).join(" ")}
                 {s.price_vnd != null && <span>{vnd(s.price_vnd)}</span>}
-                <span className="inline-flex items-center gap-0.5">
-                  <MapPin size={11} /> {s.cinema}
-                  {s.distance_km != null ? ` · ${s.distance_km.toFixed(1).replace(".", ",")} km` : ""}
+                <span className="inline-flex min-w-0 items-center gap-0.5" title={s.address ?? undefined}>
+                  <MapPin size={11} className="shrink-0" />
+                  <span className="truncate">
+                    {s.cinema}
+                    {s.address ? ` — ${s.address}` : ""}
+                    {s.distance_km != null ? ` · ${s.distance_km.toFixed(1).replace(".", ",")} km` : ""}
+                  </span>
                 </span>
                 {s.seats_left != null && <span>còn {s.seats_left} ghế</span>}
               </span>

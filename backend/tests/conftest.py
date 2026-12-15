@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -43,9 +44,16 @@ def modules_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def make_client(home: Path, **kwargs: Any) -> TestClient:
-    """kwargs: http_transport / llm_transport (httpx.MockTransport) để giả lập web và Gemini."""
+    """kwargs: http_transport / llm_transport (httpx.MockTransport) để giả lập web và Gemini.
+
+    Không truyền http_transport → mọi request web trả 503 (test không bao giờ ra Internet thật).
+    Chờ duyệt nguồn rút còn 1 giây để test không treo khi bot đụng nguồn chưa duyệt.
+    """
     settings = load_settings(home)
-    return TestClient(create_app(settings, serve_frontend=False, **kwargs))
+    kwargs.setdefault("http_transport", httpx.MockTransport(lambda _req: httpx.Response(503)))
+    client = TestClient(create_app(settings, serve_frontend=False, **kwargs))
+    client.app.state.orbit.gateway.approval_timeout = 1.0  # type: ignore[attr-defined]
+    return client
 
 
 def orbit_of(client: TestClient) -> Any:

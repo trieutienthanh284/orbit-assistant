@@ -18,7 +18,8 @@ from tests.fake_google import FakeGoogle, fake_token, write_secrets
 sys.path.insert(0, str(MODULES))
 from schedule.naming import Naming, load_rules  # noqa: E402
 from schedule.slots import parse_opening_hours, pick_options  # noqa: E402
-from schedule.timeparse import parse_event, parse_range  # noqa: E402
+
+from orbit.core.vntime import parse_event, parse_range  # noqa: E402
 
 TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 NOW = datetime(2026, 12, 15, 9, 0, tzinfo=TZ)  # Thứ Ba

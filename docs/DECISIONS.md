@@ -60,3 +60,13 @@
 | 2026-12-15 | F9 (`schedule.create_event_draft`): phim có chặng đi + về; lưu trú chỉ có chặng đi | Về từ khách sạn chưa biết giờ |
 | 2026-12-15 | File local có thể dùng khoá `groups:` (tên cũ) thay cho `categories:` | Tương thích file `naming_rules.local.yaml` đã có trên máy |
 | 2026-12-15 | Geocode xin thêm `extratags` để lấy `opening_hours`; hiểu các dạng phổ biến (`Mo-Fr 08:00-17:30; Su off`, `24/7`), dạng khác coi như "chưa rõ giờ mở cửa" | Spec F6 bước 2 |
+| 2026-12-15 | Venus đọc Moveek qua trang khu vực `/rap-khu-vuc/<khu>/` + trang rạp `/rap/<slug>?date=` + API giá; không dùng `/phim/<slug>/` | `/phim/` trả 406 cho User-Agent thật của Orbit; không giả User-Agent trình duyệt |
+| 2026-12-15 | Mỗi lần tra chỉ đọc `cinema.max_cinemas` (mặc định 8) rạp gần điểm gốc nhất; không có điểm gốc thì 8 rạp đầu khu vực | Giữ rate limit 1 req/2 s (≈ 20 s/lần tra), cache 30 phút |
+| 2026-12-15 | Tọa độ rạp lấy từ `data-lat/lng` của Moveek, địa chỉ từ JSON-LD `MovieTheater` → không cần geocode Nominatim | Chính xác hơn geocode địa chỉ, ít request hơn |
+| 2026-12-15 | MoMo: chỉ đăng ký nguồn; lịch chiếu cần qua `momo-bot-guard/challenge` → adapter báo `blocked`, không lấy dữ liệu | CLAUDE.md: không vượt captcha/cơ chế chặn |
+| 2026-12-15 | Giá vé chỉ có với suất bán qua Moveek (`data-sell="moveek"`); suất chuỗi khác → ẩn giá, link mở trang rạp | Nguồn không có giá thì ẩn (spec F7.6) |
+| 2026-12-15 | Không biết số ghế trống (Moveek không công khai) → ẩn trường "còn N ghế" | Spec F7.6 "trường nào nguồn không có thì ẩn" |
+| 2026-12-15 | `schedule.create_event_draft` nhận thêm `lat/lon` (tuỳ chọn) để Saturn khỏi geocode lại địa chỉ rạp | Tương thích ngược; địa chỉ rạp dài hay geocode trượt |
+| 2026-12-15 | Bộ hiểu ngày/giờ tiếng Việt chuyển từ `schedule/timeparse.py` sang `orbit/core/vntime.py` | Module không import module khác; Venus/Jupiter cùng dùng |
+| 2026-12-15 | Test không bao giờ ra Internet: `make_client` mặc định transport trả 503; chờ duyệt nguồn trong test = 1 s; e2e đặt `sources.approval_timeout_seconds: 1` | Test nhanh, không gọi trang thật |
+| 2026-12-15 | Kết quả tra lưu ở `cin_queries` (theo `query_id`) để nút 📅/"Xem thêm suất" trên card tham chiếu đúng suất | Card không mang dữ liệu nội bộ (reference, toạ độ) |
