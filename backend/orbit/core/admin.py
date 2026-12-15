@@ -35,7 +35,9 @@ class SystemAdmin:
         llm: Any,
         gateway: Any,
         geo: Any,
+        google: Any = None,
     ):
+        self.google = google
         self.gateway = gateway  # SourceGateway đầy đủ: Terra duyệt / thu hồi nguồn
         self.geo = geo
         self.db = db
@@ -50,12 +52,22 @@ class SystemAdmin:
             k: bool(self.settings.secret(k)) for k in ("GEMINI_API_KEY", "ORS_API_KEY", "NOMINATIM_EMAIL")
         }
 
-    def calendar_status(self) -> dict[str, bool]:
+    def calendar_status(self) -> dict[str, Any]:
+        if self.google is not None:
+            return self.google.status()
         sec = self.settings.paths.secrets_dir
         return {
             "client_secret": (sec / "google_client_secret.json").exists(),
             "token": (sec / "token.json").exists(),
+            "connected": False,
+            "error": None,
         }
+
+    async def google_login(self) -> bool:
+        """Mở trình duyệt đăng nhập Google (OAuth Desktop). Chỉ Terra gọi."""
+        if self.google is None:
+            return False
+        return bool(await self.google.login())
 
     def models(self) -> dict[str, str]:
         return dict(getattr(self.llm, "models", {}) or {})

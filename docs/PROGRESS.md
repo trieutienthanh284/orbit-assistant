@@ -56,10 +56,10 @@ Cập nhật sau mỗi checkpoint, kèm commit hash. Chạy tiếp: "Tiếp tụ
 
 ## Giai đoạn 1 — Saturn
 - [ ] Hướng dẫn Phụ lục B (🛑 người dùng tự làm) → `secrets/google_client_secret.json`
-- [ ] Tạo lịch phụ "Orbit Test" ngay sau lần đăng nhập OAuth đầu tiên (người dùng đã đồng ý 15/12/2026)
-- [ ] 1.1 OAuth + xem lịch (hôm nay/tuần/thứ 7, ngày lễ, sự kiện rảnh), panel phải dùng dữ liệu thật, xử lý `invalid_grant`
-- [ ] 1.2 Thêm sự kiện F5: đặt tên/màu/nhắc, extendedProperties, trùng giờ, hoàn tác, `sch_event_log`, test mock 3 nhóm
-- [ ] 1.3 Tự xếp lịch F6: 3 phương án + di chuyển, bản nháp 3 sự kiện, test hợp đồng capability
+- [~] Tạo lịch phụ "Orbit Test" ngay sau lần đăng nhập OAuth đầu tiên (người dùng đã đồng ý 15/12/2026) — code xong (`_ensure_test_calendar`), tự chạy khi đăng nhập
+- [~] 1.1 OAuth + xem lịch (hôm nay/tuần/thứ 7, ngày lễ, sự kiện rảnh), panel phải dùng dữ liệu thật, xử lý `invalid_grant` — xong trên Google giả; chờ `google_client_secret.json` để đăng nhập thật
+- [~] 1.2 Thêm sự kiện F5: đặt tên/màu/nhắc, extendedProperties, trùng giờ, hoàn tác, `sch_event_log`, test mock 3 nhóm — xong trên mock; chờ thử tay trên lịch "Orbit Test"
+- [~] 1.3 Tự xếp lịch F6: 3 phương án + di chuyển, bản nháp 3 sự kiện, test hợp đồng capability — xong trên mock; chờ thử tay
 - [ ] Báo cáo `docs/reports/phase-1.md`
 
 ## Giai đoạn 2 — Venus

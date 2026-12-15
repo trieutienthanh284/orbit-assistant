@@ -8,7 +8,7 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +24,8 @@ from orbit.core.admin import SystemAdmin
 from orbit.core.blocks import Action, Block, notice_block
 from orbit.core.bus import Bus, CapabilityError
 from orbit.core.conversation import LOBBY_ID, ConversationService
-from orbit.core.geo import Geo
+from orbit.core.geo import LOCAL_TZ, Geo
+from orbit.core.google_auth import GoogleAuth, GoogleFacade
 from orbit.core.llm import LLM
 from orbit.core.modules import (
     CardAction,
@@ -75,6 +76,7 @@ class Orbit:
         *,
         http_transport: httpx.AsyncBaseTransport | None = None,
         llm_transport: httpx.AsyncBaseTransport | None = None,
+        google_login: Any = None,
     ):
         self.settings = settings
         self.db = Database(settings.paths.db_file)
@@ -103,7 +105,12 @@ class Orbit:
             transport=llm_transport,
         )
         self.geo = Geo(self.db, self.gateway, ors_key=settings.secret("ORS_API_KEY"))
-        self.admin = SystemAdmin(self.db, self.bus, self.profile, settings, self.llm, self.gateway, self.geo)
+        self.google = GoogleAuth(
+            settings.paths.secrets_dir, bus=self.bus, transport=http_transport, login_runner=google_login
+        )
+        self.admin = SystemAdmin(
+            self.db, self.bus, self.profile, settings, self.llm, self.gateway, self.geo, self.google
+        )
         self.admin.spawn = self.spawn  # type: ignore[attr-defined]
         self.modules: list[LoadedModule] = []
         self.by_id: dict[str, LoadedModule] = {}
@@ -147,6 +154,7 @@ class Orbit:
                 await t
         await self.gateway.close()
         await self.llm.close()
+        await self.google.close()
         await self.db.close()
 
     def spawn(self, coro: Any) -> asyncio.Task[Any]:
@@ -205,6 +213,8 @@ class Orbit:
             db=ModuleDB(self.db, mod.id),
             sources=SourcesFacade(self.gateway, mod.id),
             geo=self.geo,
+            google=GoogleFacade(self.google),
+            config_dir=self.settings.paths.config_root / "config",
             profile=ProfileReader(self.profile),
             post=post,
             directory=self.directory,
@@ -502,6 +512,43 @@ class Orbit:
         await self.post_message(room_id, "router" if "router" in self.by_id else None, [block])
 
     # ---- panel phải ----
+    async def _panel_events(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Hôm nay / Sắp tới (7 ngày) — lấy qua capability của Saturn, không import module."""
+        if not (self.google.connected and self.bus.has("schedule.list_events")):
+            return [], []
+        now = datetime.now(LOCAL_TZ)
+        start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        try:
+            res = await self.bus.request(
+                "schedule.list_events",
+                {
+                    "start": start.isoformat(),
+                    "end": (start + timedelta(days=8)).isoformat(),
+                    "include_holidays": True,
+                },
+            )
+        except Exception as e:
+            log.info("panel: không đọc được lịch: %s", e)
+            return [], []
+        today, upcoming = [], []
+        tomorrow = start + timedelta(days=1)
+        for e in res.get("events", []):
+            st = datetime.fromisoformat(e["start"])
+            en = datetime.fromisoformat(e["end"])
+            row = {
+                "id": e["id"],
+                "start": e["start"],
+                "end": e["end"],
+                "title": e["title"],
+                "all_day": e.get("all_day", False),
+                "color": e.get("color"),
+            }
+            if st < tomorrow and en > start:
+                today.append(row)
+            elif st >= tomorrow and len(upcoming) < 8 and not e.get("holiday"):
+                upcoming.append(row)
+        return today, upcoming
+
     async def panel_today(self) -> dict[str, Any]:
         sources = await self.gateway.list()
         pending_actions = await self.db.fetch_all(
@@ -521,10 +568,11 @@ class Orbit:
             {"kind": "action", "id": a["id"], "label": a["kind"], "module_id": a["module_id"]}
             for a in pending_actions
         ]
+        today, upcoming = await self._panel_events()
         return {
-            "today": [],
-            "upcoming": [],
-            "calendar_connected": False,
+            "today": today,
+            "upcoming": upcoming,
+            "calendar_connected": self.google.connected,
             "pending": pending,
             "sources": [
                 {
@@ -558,9 +606,12 @@ def create_app(
     serve_frontend: bool = True,
     http_transport: httpx.AsyncBaseTransport | None = None,
     llm_transport: httpx.AsyncBaseTransport | None = None,
+    google_login: Any = None,
 ) -> FastAPI:
     settings = settings or load_settings()
-    orbit = Orbit(settings, http_transport=http_transport, llm_transport=llm_transport)
+    orbit = Orbit(
+        settings, http_transport=http_transport, llm_transport=llm_transport, google_login=google_login
+    )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):

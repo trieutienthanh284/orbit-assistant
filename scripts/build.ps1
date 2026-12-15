@@ -36,6 +36,8 @@ Write-Host "==> PyInstaller"
   --collect-submodules uvicorn `
   --collect-submodules websockets `
   --collect-data tzdata `
+  --hidden-import google_auth_oauthlib.flow `
+  --hidden-import google.oauth2.credentials `
   --hidden-import aiosqlite `
   --hidden-import sqlalchemy.dialects.sqlite.aiosqlite `
   --paths "$root\backend" `

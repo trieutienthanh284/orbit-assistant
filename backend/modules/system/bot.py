@@ -103,6 +103,9 @@ class Bot(BotModule):
         )
         bus.subscribe("sources.failed", self._on_source_failed)
         bus.subscribe("app.started", self._on_started)
+        bus.subscribe("google.auth_required", self._on_google_auth_required)
+        bus.subscribe("google.connected", self._on_google_connected)
+        self._login_prompted_at = 0.0
         self.admin.gateway.approval_hook = self._post_approval
 
     # ---------------- capability ----------------
@@ -142,6 +145,10 @@ class Bot(BotModule):
     # ---------------- F0: khởi động ----------------
     async def _on_started(self, _event: str, _data: dict[str, Any]) -> None:
         await self._post_checklist_if_changed()
+        cal = self.admin.calendar_status()
+        if cal["client_secret"] and not cal["token"]:
+            # Lần đầu có google_client_secret.json → mở trình duyệt đăng nhập (spec 1.1)
+            await self._start_google_login("first")
         profile = await self.ctx.profile.get(["home.address", "home.lat"])
         address = profile.get("home.address")
         prompted = await self.admin.get_internal("terra.home_prompted")
@@ -155,6 +162,70 @@ class Bot(BotModule):
             else:
                 await coro
 
+    # ---------------- Google ----------------
+    def _google_login_block(self, reason: str) -> Block:
+        if reason == "invalid_grant":
+            msg = (
+                "Phiên đăng nhập Google đã hết hạn hoặc bị thu hồi (`invalid_grant`). Mình đã mở lại trang đăng "
+                "nhập trong trình duyệt — chọn tài khoản và bấm **Allow**. Nếu thấy cảnh báo \"Google hasn't "
+                'verified this app" thì bấm *Advanced → Go to Orbit*.'
+            )
+            title, level = "Cần đăng nhập lại Google", "warning"
+        else:
+            msg = (
+                "Đã thấy `google_client_secret.json`. Mình đã mở trang đăng nhập Google trong trình duyệt — chọn "
+                "tài khoản và bấm **Allow** để Saturn đọc và ghi lịch. Cảnh báo \"Google hasn't verified this "
+                'app" là bình thường với app cá nhân: bấm *Advanced → Go to Orbit*.'
+            )
+            title, level = "Kết nối Google Calendar", "info"
+        block = notice_block(self.manifest.id, msg, level, title)
+        block.actions = [Action(id="google_login", label="Mở lại trang đăng nhập", style="secondary")]
+        return block
+
+    async def _start_google_login(self, reason: str) -> None:
+        now = time.monotonic()
+        if now - self._login_prompted_at < 120:
+            return
+        self._login_prompted_at = now
+        await self._post(TERRA_ROOM, self._google_login_block(reason))
+        if reason == "invalid_grant":
+            await self._post(
+                LOBBY_ID,
+                notice_block(
+                    self.manifest.id,
+                    "Saturn tạm không đọc được lịch: cần đăng nhập lại Google (xem phòng Terra).",
+                    "warning",
+                ),
+            )
+        spawn = getattr(self.admin, "spawn", None)
+        if spawn:
+            spawn(self._run_login())
+        else:
+            await self._run_login()
+
+    async def _run_login(self) -> None:
+        ok = await self.admin.google_login()
+        if not ok:
+            await self._post(
+                TERRA_ROOM,
+                notice_block(
+                    self.manifest.id,
+                    'Chưa đăng nhập được Google (đã đóng trình duyệt hoặc từ chối). Nhắn "đăng nhập google" '
+                    "để thử lại.",
+                    "warning",
+                ),
+            )
+
+    async def _on_google_auth_required(self, _event: str, d: dict[str, Any]) -> None:
+        await self._start_google_login(str(d.get("reason") or "invalid_grant"))
+
+    async def _on_google_connected(self, _event: str, _d: dict[str, Any]) -> None:
+        await self._post(
+            TERRA_ROOM,
+            notice_block(self.manifest.id, "Đã kết nối Google Calendar. Saturn đã sẵn sàng.", "success"),
+        )
+        await self._post_checklist_if_changed()
+
     def _checklist(self) -> list[dict[str, Any]]:
         sec = self.admin.secret_status()
         cal = self.admin.calendar_status()
@@ -166,8 +237,8 @@ class Bot(BotModule):
                 "ok": sec["NOMINATIM_EMAIL"],
             },
             {
-                "label": "Google Calendar (secrets/google_client_secret.json — giai đoạn 1)",
-                "ok": cal["client_secret"],
+                "label": "Google Calendar (secrets/google_client_secret.json + đăng nhập)",
+                "ok": bool(cal["client_secret"] and cal["connected"]),
             },
         ]
 
@@ -230,6 +301,18 @@ class Bot(BotModule):
 
         if t in ("kiem tra he thong", "kiem tra", "he thong", "trang thai", "cau hinh"):
             return [self._checklist_block(self._checklist()), await self._source_status_block()]
+        if "dang nhap" in t and ("google" in t or "lich" in t):
+            if not self.admin.calendar_status()["client_secret"]:
+                return [
+                    notice_block(
+                        self.manifest.id,
+                        "Chưa có `secrets/google_client_secret.json`. Làm theo Phụ lục B trong spec rồi thử lại.",
+                        "warning",
+                    )
+                ]
+            self._login_prompted_at = 0.0
+            await self._start_google_login("manual")
+            return []
         if t in ("nguon", "nguon du lieu", "cac nguon", "xem nguon", "tinh trang nguon"):
             return [await self._source_status_block()]
         m = re.match(r"(thu hoi|tat|duyet|bat)\s+(?:nguon\s+)?(.+)$", t)
@@ -492,6 +575,20 @@ class Bot(BotModule):
     async def on_action(self, action: CardAction, turn: TurnContext) -> list[Block]:
         p = action.payload
         done = {"actions": []}
+        if action.action_id == "google_login":
+            if not self.admin.calendar_status()["client_secret"]:
+                return [
+                    notice_block(
+                        self.manifest.id,
+                        "Chưa có `secrets/google_client_secret.json` (Phụ lục B).",
+                        "warning",
+                    )
+                ]
+            self._login_prompted_at = 0.0
+            spawn = getattr(self.admin, "spawn", None)
+            if spawn:
+                spawn(self._run_login())
+            return [text_block(self.manifest.id, "Đã mở trang đăng nhập Google trong trình duyệt.")]
         if action.action_id in ("approve", "deny"):
             status = "approved" if action.action_id == "approve" else "denied"
             try:

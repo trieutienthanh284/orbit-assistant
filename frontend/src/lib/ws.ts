@@ -35,7 +35,7 @@ export function connectWs() {
       case "message_updated":
         st.receive(e.data);
         // card hệ thống (duyệt nguồn, nguồn lỗi…) đổi dữ liệu panel phải
-        if (e.type === "message_updated" || e.data.sender_module_id === "system") st.refreshPanel();
+        if (e.type === "message_updated" || e.data.sender_module_id === "system" || e.data.sender_module_id === "schedule") st.refreshPanel();
         break;
       case "task_closed":
         st.taskClosed(e.data.room_id, e.data.task_id, e.data.message_ids ?? []);

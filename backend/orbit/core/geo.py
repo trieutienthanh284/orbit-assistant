@@ -102,6 +102,7 @@ class Place:
     lon: float
     precision: str
     provider: str = "nominatim"
+    opening_hours: str | None = None  # thẻ OSM opening_hours (nếu có)
 
     @property
     def osm_url(self) -> str:
@@ -163,7 +164,15 @@ class Geo:
         )
         if row and row["lat"] is not None:
             return [
-                Place(query, row["display_name"], row["lat"], row["lon"], row["precision"], row["provider"])
+                Place(
+                    query,
+                    row["display_name"],
+                    row["lat"],
+                    row["lon"],
+                    row["precision"],
+                    row["provider"],
+                    row["opening_hours"],
+                )
             ]
         res = await self.gw.fetch(
             "nominatim",
@@ -172,6 +181,7 @@ class Geo:
                 "q": query,
                 "format": "jsonv2",
                 "addressdetails": 1,
+                "extratags": 1,
                 "limit": limit,
                 "countrycodes": "vn",
                 "accept-language": "vi",
@@ -181,7 +191,12 @@ class Geo:
         items = res.data if isinstance(res.data, list) else []
         places = [
             Place(
-                query, it.get("display_name", ""), float(it["lat"]), float(it["lon"]), nominatim_precision(it)
+                query,
+                it.get("display_name", ""),
+                float(it["lat"]),
+                float(it["lon"]),
+                nominatim_precision(it),
+                opening_hours=(it.get("extratags") or {}).get("opening_hours"),
             )
             for it in items
             if "lat" in it and "lon" in it
@@ -189,16 +204,18 @@ class Geo:
         if places:
             p = places[0]
             await self.db.execute(
-                "INSERT INTO geo_places (query_norm, display_name, lat, lon, precision, provider, fetched_at)"
-                " VALUES (:q, :d, :la, :lo, :p, :pr, :t) ON CONFLICT(query_norm) DO UPDATE SET"
+                "INSERT INTO geo_places (query_norm, display_name, lat, lon, precision, opening_hours, provider,"
+                " fetched_at) VALUES (:q, :d, :la, :lo, :p, :oh, :pr, :t) ON CONFLICT(query_norm) DO UPDATE SET"
                 " display_name = excluded.display_name, lat = excluded.lat, lon = excluded.lon,"
-                " precision = excluded.precision, fetched_at = excluded.fetched_at",
+                " precision = excluded.precision, opening_hours = excluded.opening_hours,"
+                " fetched_at = excluded.fetched_at",
                 {
                     "q": qn,
                     "d": p.display_name,
                     "la": p.lat,
                     "lo": p.lon,
                     "p": p.precision,
+                    "oh": p.opening_hours,
                     "pr": p.provider,
                     "t": utcnow(),
                 },

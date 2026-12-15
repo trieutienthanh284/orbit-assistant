@@ -197,6 +197,8 @@ class ModuleContext:
     db: ModuleDB | None = None
     sources: Any = None
     geo: Any = None
+    google: Any = None
+    config_dir: Path | None = None
     profile: Any = None
     post: Callable[..., Awaitable[dict[str, Any]]] | None = None
     directory: Callable[[], list[dict[str, Any]]] | None = None

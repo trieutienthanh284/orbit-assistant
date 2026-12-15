@@ -54,8 +54,8 @@ export type Message = {
 export type Prefs = { theme: "dark" | "light"; right_panel: boolean };
 
 export type PanelData = {
-  today: { id: string; start: string; title: string; color?: string }[];
-  upcoming: { id: string; start: string; title: string }[];
+  today: { id: string; start: string; end?: string; title: string; color?: string; all_day?: boolean }[];
+  upcoming: { id: string; start: string; end?: string; title: string; color?: string; all_day?: boolean }[];
   pending: { kind: "source" | "action"; id: string; label: string; module_id: string }[];
   sources: {
     id: string;

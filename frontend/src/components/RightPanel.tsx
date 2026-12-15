@@ -51,7 +51,7 @@ export function RightPanel({ overlay = false }: { overlay?: boolean }) {
       <Section icon={<CalendarDays size={14} />} title={`Hôm nay · ${today}`}>
         {panel?.today.length ? (
           panel.today.map((e) => (
-            <Row key={e.id} lead={hhmm(e.start)}>
+            <Row key={e.id} lead={e.all_day ? "Cả ngày" : hhmm(e.start)}>
               {e.title}
             </Row>
           ))
@@ -63,7 +63,7 @@ export function RightPanel({ overlay = false }: { overlay?: boolean }) {
       <Section icon={<Clock3 size={14} />} title="Sắp tới (7 ngày)">
         {panel?.upcoming.length ? (
           panel.upcoming.map((e) => (
-            <Row key={e.id} lead={hhmm(e.start)}>
+            <Row key={e.id} lead={`${shortDayLabel(new Date(e.start))} ${e.all_day ? "" : hhmm(e.start)}`.trim()}>
               {e.title}
             </Row>
           ))

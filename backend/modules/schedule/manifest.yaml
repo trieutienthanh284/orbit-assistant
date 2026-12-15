@@ -15,8 +15,14 @@ bot:
   - Lịch tuần này
   - Tìm giờ trống
   has_room: true
-capabilities_provided: []
-capabilities_required: []
+capabilities_provided:
+- schedule.list_events
+- schedule.free_windows
+- schedule.create_event_draft
+capabilities_required:
+- profile.get
+- geo.geocode
+- geo.route
 sources: []
 intents_hint:
 - lịch, xem lịch, thêm lịch, lịch hôm nay, lịch tuần, nhắc, nhắc nhở, hẹn, cuộc hẹn, giờ trống, xếp lịch, sự kiện

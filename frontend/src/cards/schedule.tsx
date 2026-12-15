@@ -1,7 +1,8 @@
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { AlertTriangle, CalendarCheck2, Car, Clock3, ExternalLink, MapPin } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { sendAction } from "../lib/ws";
 import { hhmm, toDate } from "../lib/time";
 import { ActionBar, CardShell, CardTitle, StateBadge, useCardAction, type CardProps } from "./shell";
 
@@ -15,6 +16,10 @@ export type CalEvent = {
   color?: string;
   location?: string;
   travel_min?: number;
+  holiday?: boolean;
+  free?: boolean;
+  conflict?: boolean;
+  travel?: boolean;
 };
 
 const dayTitle = (iso: string) => {
@@ -26,11 +31,20 @@ const range = (e: { start: string; end?: string; all_day?: boolean }) =>
 
 function EventRow({ e }: { e: CalEvent }) {
   return (
-    <li className="flex items-start gap-2 py-1">
+    <li className="flex items-start gap-2 py-1" data-conflict={e.conflict ? "1" : undefined}>
       <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: e.color ?? "var(--brand)" }} />
       <span className="w-[92px] shrink-0 text-[13px] text-muted tabular-nums">{range(e)}</span>
       <span className="min-w-0 flex-1">
-        <span className="block">{e.title}</span>
+        <span className="block">
+          {e.conflict && (
+            <span className="mr-1 text-amber-400" title="Trùng giờ">
+              ⚠
+            </span>
+          )}
+          {e.title}
+          {e.holiday && <span className="ml-1.5 rounded bg-surface-2 px-1 text-[11px] text-faint">Ngày lễ</span>}
+          {e.free && <span className="ml-1.5 rounded bg-surface-2 px-1 text-[11px] text-faint">Rảnh</span>}
+        </span>
         {(e.location || e.travel_min) && (
           <span className="flex flex-wrap gap-x-3 text-[12px] text-faint">
             {e.location && (
@@ -84,14 +98,21 @@ export function EventDraftCard({ block, accent, messageId }: CardProps) {
     color_name?: string;
     reminder_minutes?: number;
     calendar?: string;
-    travel?: { minutes: number; rough?: boolean; from?: string };
+    travel?: { minutes: number; back_minutes?: number; rough?: boolean; from?: string };
+    draft_id?: string;
+    category?: string;
+    category_options?: { id: string; label: string }[] | null;
+    events?: CalEvent[];
   };
+  const multi = (d.events?.length ?? 0) > 1;
   const locked = Boolean(block.meta?.state);
   const [title, setTitle] = useState(d.title ?? "");
   const [start, setStart] = useState(toLocalInput(d.start));
   const [end, setEnd] = useState(toLocalInput(d.end));
   const [location, setLocation] = useState(d.location ?? "");
-  const fields = { title, start: fromLocalInput(start), end: fromLocalInput(end), location };
+  // card được cập nhật tại chỗ (vd đổi nhóm) → đồng bộ lại ô nhập
+  useEffect(() => setTitle(d.title ?? ""), [d.title]);
+  const fields = multi ? { title, location } : { title, start: fromLocalInput(start), end: fromLocalInput(end), location };
   const input =
     "w-full rounded-md border border-line bg-surface-2 px-2 py-1 text-[13px] outline-none focus:border-brand disabled:opacity-70";
   return (
@@ -101,12 +122,43 @@ export function EventDraftCard({ block, accent, messageId }: CardProps) {
         <label className="text-faint">Tên</label>
         <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} disabled={locked} aria-label="Tên sự kiện" />
         <label className="text-faint">Bắt đầu</label>
-        <input type="datetime-local" className={input} value={start} onChange={(e) => setStart(e.target.value)} disabled={locked} aria-label="Bắt đầu" />
+        <input type="datetime-local" className={input} value={start} onChange={(e) => setStart(e.target.value)} disabled={locked || multi} aria-label="Bắt đầu" />
         <label className="text-faint">Kết thúc</label>
-        <input type="datetime-local" className={input} value={end} onChange={(e) => setEnd(e.target.value)} disabled={locked} aria-label="Kết thúc" />
+        <input type="datetime-local" className={input} value={end} onChange={(e) => setEnd(e.target.value)} disabled={locked || multi} aria-label="Kết thúc" />
         <label className="text-faint">Địa điểm</label>
         <input className={input} value={location} onChange={(e) => setLocation(e.target.value)} disabled={locked} aria-label="Địa điểm" />
+        {d.category_options && d.category_options.length > 0 && !locked && (
+          <>
+            <label className="text-faint">Nhóm</label>
+            <select
+              className={input}
+              aria-label="Nhóm sự kiện"
+              defaultValue=""
+              onChange={(e) => e.target.value && sendAction(messageId, block.id, "set_category", { draft_id: d.draft_id, category: e.target.value })}
+            >
+              <option value="" disabled>
+                Chưa rõ nhóm — chọn để đặt tên và màu
+              </option>
+              {d.category_options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
       </div>
+      {multi && (
+        <ul className="mt-2 rounded-md border border-line/70 px-2 py-1" data-testid="draft-events">
+          {d.events!.map((e, i) => (
+            <li key={i} className={"flex gap-2 py-0.5 text-[13px] " + (e.travel ? "text-faint" : "")}>
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: e.color ?? "var(--brand)" }} />
+              <span className="w-[92px] shrink-0 tabular-nums">{range(e)}</span>
+              <span className="min-w-0 flex-1">{e.title}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-faint">
         {d.color_name && (
           <span className="inline-flex items-center gap-1">
@@ -120,7 +172,8 @@ export function EventDraftCard({ block, accent, messageId }: CardProps) {
         )}
         {d.travel && (
           <span className="inline-flex items-center gap-1">
-            <Car size={11} /> Đi {d.travel.minutes} phút{d.travel.rough ? " (ước tính thô)" : ""}
+            <Car size={11} /> Đi {d.travel.minutes} phút{d.travel.back_minutes ? ` · về ${d.travel.back_minutes} phút` : ""}
+            {d.travel.rough ? " (ước tính thô)" : ""}
           </span>
         )}
         {d.calendar && <span>Lịch: {d.calendar}</span>}
@@ -209,7 +262,7 @@ export function SlotOptionsCard({ block, accent, messageId }: CardProps) {
 }
 
 export function EventCreatedCard({ block, messageId }: CardProps) {
-  const d = block.data as CalEvent & { html_link?: string; calendar?: string };
+  const d = block.data as CalEvent & { html_link?: string; calendar?: string; events?: CalEvent[] };
   return (
     <CardShell accent="#34D399" block={block}>
       <div className="flex gap-2.5">
@@ -220,6 +273,15 @@ export function EventCreatedCard({ block, messageId }: CardProps) {
             <b>{d.title}</b> · {dayTitle(d.start)} {range(d)}
             {d.calendar ? <span className="text-faint"> · {d.calendar}</span> : null}
           </div>
+          {d.events && d.events.length > 1 && (
+            <ul className="mt-1 text-[12.5px] text-muted">
+              {d.events.map((e, i) => (
+                <li key={i}>
+                  <span className="tabular-nums">{range(e)}</span> · {e.title}
+                </li>
+              ))}
+            </ul>
+          )}
           {d.html_link && (
             <a href={d.html_link} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[13px] text-brand hover:underline">
               Mở trong Google Calendar <ExternalLink size={12} />

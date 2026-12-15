@@ -129,6 +129,13 @@ test("/#/cards: mẫu đủ mọi type card, không có card tạm", async ({ pa
   }
   await expect(gallery.getByText("Chưa có giao diện cho card")).toHaveCount(0);
   await expect(gallery.getByTestId("source-footer").first()).toContainText("lấy lúc");
+  // lịch: đánh dấu trùng giờ ⚠, ngày lễ; bản nháp 3 sự kiện (F6); nhóm chưa rõ → dropdown
+  await expect(gallery.locator('[data-sample="event_list"] [data-conflict="1"]')).toHaveCount(2);
+  await expect(gallery.locator('[data-sample="event_list"]')).toContainText("Ngày lễ");
+  await expect(gallery.getByTestId("draft-events").locator("li")).toHaveCount(3);
+  await expect(gallery.getByRole("combobox", { name: "Nhóm sự kiện" })).toBeVisible();
+  await gallery.locator('[data-sample="event_list"]').screenshot({ path: path.join(SHOTS, "13-card-event-list.png") });
+  await gallery.getByTestId("draft-events").locator("..").screenshot({ path: path.join(SHOTS, "14-card-plan-draft.png") });
   // room_table: phân trang + sắp xếp phía client
   const table = gallery.locator('[data-sample="room_table"]');
   await expect(table.getByTestId("room-page")).toHaveText("Trang 1/2");
@@ -152,6 +159,8 @@ test("Phòng riêng: không cần @, có chip thao tác nhanh", async ({ page })
   await box.fill("lịch tuần này");
   await page.keyboard.press("Enter");
   await expect(page.locator('[data-testid="bot-message"][data-bot="schedule"]')).toHaveCount(2);
+  // chưa có OAuth (cấu hình e2e rỗng) → Saturn hướng dẫn kết nối, không lỗi
+  await expect(page.locator('[data-testid="bot-message"][data-bot="schedule"]').last()).toContainText("Chưa kết nối Google Calendar");
   await shot(page, "04-saturn-dm");
 });
 

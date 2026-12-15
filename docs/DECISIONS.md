@@ -46,3 +46,17 @@
 | 2026-12-15 | `showtime_list`: nút 📅 mỗi dòng gửi action `add_to_calendar` kèm `item_index`; `slot_options`: bấm phương án gửi `choose` kèm `option_id`; `event_draft`: nút primary gửi kèm `fields` đã sửa | Card dùng chung giao thức `card_action`, module không viết UI |
 | 2026-12-15 | `room_table` sắp xếp/phân trang phía client; thứ tự gốc do module tính | Không cần gọi lại server khi đổi cách xem |
 | 2026-12-15 | Người dùng đồng ý tạo lịch phụ "Orbit Test". Saturn tạo bằng OAuth của chính Orbit (`calendars.insert`) ngay sau lần đăng nhập đầu, lưu `calendar_id` vào profile; kiểm tra ghi lịch thật chỉ dùng lịch này. Test tự động vẫn dùng mock | Cần token OAuth của Orbit (chưa có `google_client_secret.json`); connector Calendar của Claude không có thao tác tạo lịch và không phải tài khoản của app |
+| 2026-12-15 | OAuth: `google-auth-oauthlib` chỉ dùng cho luồng đăng nhập (mở trình duyệt, cổng loopback); refresh token và gọi Calendar API bằng httpx trong `core/google_auth.py` | Transport tiêm được → test dùng Google giả, không cần `google-api-python-client` (httplib2 khó mock) |
+| 2026-12-15 | Google API (dữ liệu của người dùng) không đi qua Source Gateway, module dùng `ctx.google` | Spec mục 11: Calendar không cần duyệt; giống cách làm với Gemini |
+| 2026-12-15 | Có `google_client_secret.json` mà chưa có token → Terra tự mở trình duyệt đăng nhập lúc khởi động; `invalid_grant` → Terra báo (phòng Terra + Sảnh) và mở lại đăng nhập (chống lặp 2 phút); lệnh "@terra đăng nhập google" | Spec 1.1 |
+| 2026-12-15 | Sự kiện cả ngày, sự kiện "rảnh" (transparent) và ngày lễ không tính là bận khi kiểm tra trùng giờ / tìm giờ trống | Spec mục 7; sự kiện cả ngày trên Google mặc định là "rảnh" |
+| 2026-12-15 | Saturn hiểu ngày/giờ tiếng Việt bằng luật (`timeparse.py`); có Gemini thì dùng structured output rồi bù trường thiếu bằng luật | Chạy được khi chưa có key; LLM chỉ để trích tham số |
+| 2026-12-15 | Thiếu giờ bắt đầu → hỏi lại bằng chip; thiếu giờ kết thúc → mặc định 60 phút; không ghi ngày mà giờ đã qua → ngày mai | Gần spec nhất; người dùng vẫn sửa được trên bản nháp |
+| 2026-12-15 | Bản nháp lưu ở `sch_drafts` (không dùng task state) | Bản nháp từ module khác (F9) không thuộc task của Saturn |
+| 2026-12-15 | Xác nhận xong: đóng task trước, rồi đăng `event_created` ngoài task | Nếu không, card có nút [Hoàn tác] bị archive cùng task |
+| 2026-12-15 | Ghi nhiều sự kiện (F6/F9) theo `batch_id`; lỗi giữa chừng thì xoá phần đã ghi; Hoàn tác xoá cả batch | Không để lại sự kiện lẻ |
+| 2026-12-15 | Chế độ ghi lịch: "dùng lịch thử" → ghi vào "Orbit Test"; "dùng lịch chính" để quay lại (lưu ở `sch_kv`) | Thử ghi lịch thật không làm bẩn lịch chính |
+| 2026-12-15 | F6: điểm đi/về = địa điểm sự kiện liền trước/sau (geocode), không có thì là nhà; tối đa 12 ứng viên rồi chọn 3, ưu tiên khác ngày | Spec F6 |
+| 2026-12-15 | F9 (`schedule.create_event_draft`): phim có chặng đi + về; lưu trú chỉ có chặng đi | Về từ khách sạn chưa biết giờ |
+| 2026-12-15 | File local có thể dùng khoá `groups:` (tên cũ) thay cho `categories:` | Tương thích file `naming_rules.local.yaml` đã có trên máy |
+| 2026-12-15 | Geocode xin thêm `extratags` để lấy `opening_hours`; hiểu các dạng phổ biến (`Mo-Fr 08:00-17:30; Su off`, `24/7`), dạng khác coi như "chưa rõ giờ mở cửa" | Spec F6 bước 2 |

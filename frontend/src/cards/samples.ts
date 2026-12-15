@@ -29,7 +29,10 @@ export const SAMPLE_BLOCKS: Block[] = [
     title: "Lịch hôm nay",
     days: [
       { date: "2026-12-15T00:00:00+07:00", events: [
-        { title: "📚 Tự học: Đại số", start: "2026-12-15T08:00:00+07:00", end: "2026-12-15T10:30:00+07:00", color: "#7986CB" },
+        { title: "Ngày lễ giả", start: "2026-12-15T00:00:00+07:00", end: "2026-12-16T00:00:00+07:00", all_day: true, holiday: true, color: "#9AA0A6" },
+        { title: "📚 Tự học: Môn Giả", start: "2026-12-15T08:00:00+07:00", end: "2026-12-15T10:30:00+07:00", color: "#F6BF26", conflict: true },
+        { title: "📂 Họp Đồ án Giả", start: "2026-12-15T10:00:00+07:00", end: "2026-12-15T11:00:00+07:00", color: "#8E24AA", conflict: true },
+        { title: "Có thể rảnh", start: "2026-12-15T12:00:00+07:00", end: "2026-12-15T13:00:00+07:00", free: true },
         { title: "🔢 Lớp học giả", start: "2026-12-15T14:10:00+07:00", end: "2026-12-15T16:40:00+07:00", color: "#33B679", location: "Toà nhà A", travel_min: 25 },
       ] },
       { date: "2026-12-16T00:00:00+07:00", events: [] },
@@ -39,6 +42,20 @@ export const SAMPLE_BLOCKS: Block[] = [
     title: "🎬 Xem phim: Phim Giả", start: "2026-12-15T20:15:00+07:00", end: "2026-12-15T22:28:00+07:00",
     location: "Rạp Giả", color: "#F4511E", color_name: "Cam (giải trí)", reminder_minutes: 60, travel: { minutes: 20, rough: false },
   }, { actions: [act("confirm", "Xác nhận", "primary"), act("cancel", "Huỷ")] }),
+  b("event_draft", "schedule", {
+    draft_id: "d_sample2", title: "🛵🔧 Bảo dưỡng xe", start: "2026-12-16T09:00:00+07:00", end: "2026-12-16T11:00:00+07:00",
+    location: "Tiệm Xe Giả", color: "#F4511E", color_name: "Tangerine", reminder_minutes: 60, calendar: "Lịch chính",
+    events: [
+      { title: "🛵 Di chuyển: Nhà → Tiệm Xe Giả", start: "2026-12-16T08:40:00+07:00", end: "2026-12-16T09:00:00+07:00", color: "#616161", travel: true },
+      { title: "🛵🔧 Bảo dưỡng xe", start: "2026-12-16T09:00:00+07:00", end: "2026-12-16T11:00:00+07:00", color: "#F4511E" },
+      { title: "🛵 Di chuyển: Tiệm Xe Giả → Nhà", start: "2026-12-16T11:00:00+07:00", end: "2026-12-16T11:20:00+07:00", color: "#616161", travel: true },
+    ],
+  }, { id: "sample_event_draft_plan", actions: [act("confirm", "Xác nhận", "primary"), act("cancel", "Huỷ")] }),
+  b("event_draft", "schedule", {
+    draft_id: "d_sample3", title: "Gặp bạn cũ", start: "2026-12-16T18:00:00+07:00", end: "2026-12-16T19:00:00+07:00",
+    category: "other", color_name: "Mặc định", reminder_minutes: 60, calendar: "Lịch chính",
+    category_options: [{ id: "personal", label: "Sinh hoạt cá nhân" }, { id: "sport", label: "Thể thao" }, { id: "movie", label: "Giải trí – xem phim" }],
+  }, { id: "sample_event_draft_unknown", actions: [act("confirm", "Xác nhận", "primary"), act("cancel", "Huỷ")] }),
   b("conflict_warning", "schedule", {
     message: "Sự kiện mới",
     new_event: { title: "Họp nhóm", start: "2026-12-15T19:00:00+07:00", end: "2026-12-15T20:00:00+07:00" },

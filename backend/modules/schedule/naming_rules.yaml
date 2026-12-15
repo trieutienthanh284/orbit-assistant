@@ -1,0 +1,81 @@
+# Luật CHUNG đặt tên + màu sự kiện (spec mục 7). Commit được: không có dữ liệu cá nhân.
+# Luật RIÊNG (môn học, emoji từng môn, địa điểm học) nằm ở config/naming_rules.local.yaml (gitignore),
+# gộp đè lên file này. Ví dụ file local:
+#   subjects:
+#     "Môn Giả A": "🔢"
+#   categories:          # (hoặc "groups:")
+#     class: {location: "Trường Giả"}
+# Định dạng tiêu đề: <emoji hành động?><emoji chủ đề> <Tiêu đề>  (emoji liền nhau, 1 dấu cách, rồi tiêu đề)
+categories:
+  class:
+    label: Lịch học trên lớp
+    color_id: "9"
+    color_name: Blueberry
+    template: "{subject_emoji} {title}"
+    keywords: [học trên lớp, lên lớp, lớp học, đi học, tiết học, buổi học]
+  self_study:
+    label: Tự học / ôn thi
+    color_id: "5"
+    color_name: Banana
+    template: "📚{subject_emoji} Tự học: {title}"
+    keywords: [tự học, ôn thi, ôn tập, ôn bài, học bài, làm bài tập]
+  project_meeting:
+    label: Họp đồ án
+    color_id: "3"
+    color_name: Grape
+    template: "📂 Họp {title}"
+    keywords: [họp đồ án, họp nhóm, họp]
+  project_report:
+    label: Làm báo cáo đồ án
+    color_id: "3"
+    color_name: Grape
+    template: "✍️📂 Làm báo cáo {title}"
+    keywords: [làm báo cáo, viết báo cáo, báo cáo đồ án]
+  sport:
+    label: Thể thao
+    color_id: "10"
+    color_name: Basil
+    template: "⚽ {title}"
+    keywords: [đá bóng, bóng đá, đá banh, thể thao, chạy bộ, gym, cầu lông, bơi]
+  personal:
+    label: Sinh hoạt cá nhân
+    color_id: null
+    color_name: Mặc định
+    template: "{emoji} {title}"
+    keywords: [việc nhà, dọn nhà, giặt, đi chợ, mua đồ, nấu ăn, nấu cơm, tắm, sinh hoạt cá nhân]
+    emoji_by_keyword:
+      việc nhà: "🧹"
+      dọn nhà: "🧹"
+      giặt: "🧹"
+      đi chợ: "🛒"
+      mua đồ: "🛒"
+      nấu ăn: "🍚"
+      nấu cơm: "🍚"
+      tắm: "🛁"
+      sinh hoạt cá nhân: "🛁"
+  movie:
+    label: Giải trí – xem phim
+    color_id: "4"
+    color_name: Flamingo
+    template: "🎬 Xem phim: {title}"
+    keywords: [xem phim, đi xem phim, rạp phim]
+  stay:
+    label: Lưu trú – du lịch
+    color_id: "7"
+    color_name: Peacock
+    template: "🏨 {title}"
+    keywords: [khách sạn, homestay, nhận phòng, lưu trú, du lịch]
+  vehicle:
+    label: Xe – bảo dưỡng
+    color_id: "6"
+    color_name: Tangerine
+    template: "🛵🔧 {title}"
+    keywords: [bảo dưỡng xe, sửa xe, thay dầu, rửa xe]
+  travel:
+    label: Di chuyển
+    color_id: "8"
+    color_name: Graphite
+    template: "🛵 Di chuyển: {title}"
+    keywords: [di chuyển]
+# emoji môn học: điền ở file local
+subjects: {}

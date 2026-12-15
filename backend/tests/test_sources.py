@@ -175,4 +175,4 @@ def test_rate_limit_per_domain(home: Path, modules_dir: Path) -> None:
             )
             return loop.time() - t0
 
-        assert run(c, two) >= 0.3
+        assert run(c, two) >= 0.28  # đồng hồ Windows lệch ~15 ms
