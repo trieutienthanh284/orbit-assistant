@@ -87,4 +87,4 @@
 - Điền `.env`: `GEMINI_API_KEY`, `ORS_API_KEY`, `NOMINATIM_EMAIL` (không bắt buộc, nhưng có thì hiểu câu và tính đường tốt hơn).
 - Tự chạy `./scripts/create_shortcut.ps1` nếu muốn có shortcut ngoài Desktop.
 
-## Commit: (điền sau khi commit) · Repo: https://github.com/trieutienthanh284/orbit-assistant
+## Commit: 13bb95c · Repo: https://github.com/trieutienthanh284/orbit-assistant
